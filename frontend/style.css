@@ -71,3 +71,185 @@ body {
 [data-theme="efficiency"] .card { border-radius: 8px; border: 1px solid rgba(0,0,0,0.04); }
 [data-theme="efficiency"] .btn { border-radius: 8px; }
 [data-theme="efficiency"] .input { border-radius: 8px; }
+
+/* =====================================================
+   全局响应式修复（适用于所有页面）
+   ===================================================== */
+
+/* --- 1. 所有图片和表格容器自适应 --- */
+img, svg, video {
+    max-width: 100%;
+    height: auto;
+}
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* --- 2. 平板适配 (768px - 1024px) --- */
+@media screen and (max-width: 1024px) {
+    .container {
+        padding: 0 1.5rem;
+    }
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr); /* 3列变2列 */
+    }
+    .pricing-grid {
+        gap: 1rem;
+    }
+    .price-card {
+        min-width: 200px;
+        max-width: 260px;
+    }
+}
+
+/* --- 3. 手机适配 (小于 768px) --- */
+@media screen and (max-width: 768px) {
+    :root {
+        --theme-space: 0.8rem; /* 全局间距缩小 */
+        --theme-radius: 20px;  /* 圆角缩小 */
+    }
+
+    /* 导航栏 */
+    .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+        padding: 0.8rem 1rem;
+    }
+    .navbar .nav-links {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: flex-start;
+    }
+    .navbar .nav-links a {
+        font-size: 0.85rem;
+    }
+    .navbar .nav-links .btn {
+        padding: 0.3rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    /* Hero 区域 */
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem 0;
+    }
+    .hero .hero-text h1 {
+        font-size: 2rem !important;
+    }
+    .hero .hero-stats {
+        justify-content: center;
+        gap: 1.2rem;
+    }
+    .hero .hero-illustration {
+        font-size: 4rem;
+    }
+
+    /* 卡片网格 */
+    .grid-3 {
+        grid-template-columns: 1fr; /* 变单列 */
+        gap: 1rem;
+    }
+
+    /* 定价卡片 */
+    .pricing-grid {
+        flex-direction: column;
+        align-items: center;
+    }
+    .price-card {
+        max-width: 100%;
+        width: 100%;
+    }
+    .price-card.popular {
+        transform: scale(1);
+    }
+
+    /* 表单 */
+    .input-field {
+        font-size: 16px; /* 防止 iOS 自动缩放 */
+        padding: 0.6rem 1rem;
+    }
+    .btn {
+        font-size: 0.9rem;
+        padding: 0.6rem 1.2rem;
+    }
+
+    /* 表格 (后台管理) */
+    .table-card table {
+        font-size: 0.75rem;
+    }
+    .table-card th,
+    .table-card td {
+        padding: 0.3rem 0.5rem;
+        white-space: nowrap;
+    }
+    /* 按钮组换行 */
+    .btn-group {
+        flex-direction: column;
+    }
+    .btn-group .btn {
+        width: 100%;
+    }
+
+    /* Footer */
+    .footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+}
+
+/* --- 4. 小屏手机适配 (小于 480px) --- */
+@media screen and (max-width: 480px) {
+    body {
+        padding: 0.5rem;
+    }
+    .container {
+        padding: 0 0.8rem;
+    }
+    .page-header h1 {
+        font-size: 1.6rem !important;
+    }
+    .stat-card .stat-number {
+        font-size: 1.4rem;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+    }
+    /* 后台管理侧边栏缩到最窄 */
+    .admin-sidebar {
+        width: 56px;
+        padding: 0.5rem;
+    }
+    .admin-sidebar .logo {
+        font-size: 0;
+    }
+    .admin-sidebar .logo i {
+        font-size: 1.2rem;
+        margin: 0;
+    }
+    .admin-sidebar .sidebar-label,
+    .admin-sidebar .sidebar-nav a span {
+        display: none;
+    }
+    .admin-sidebar .sidebar-nav a {
+        justify-content: center;
+        padding: 0.5rem;
+    }
+    .admin-sidebar .sidebar-nav a i {
+        font-size: 1.2rem;
+    }
+    .admin-main {
+        margin-left: 56px;
+        padding: 0.8rem;
+    }
+}
+/* 如果某个表格在手机上太宽，给它套一个 .table-wrapper */
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
