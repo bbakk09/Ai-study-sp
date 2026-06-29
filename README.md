@@ -1,6 +1,3 @@
-好的，给你一份完整的 `README.md` 文件，复制即可使用：
-
-```markdown
 # AI学习陪练助手
 
 基于 DeepSeek API + FastAPI 构建的智能学习陪练系统，支持流式对话、知识图谱诊断、双主题切换。
@@ -25,7 +22,6 @@
 ```bash
 git clone https://github.com/你的用户名/Ai_sp.git
 cd Ai_sp
-```
 
 ### 2. 创建虚拟环境
 ```bash
