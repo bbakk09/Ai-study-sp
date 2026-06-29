@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>联系我们 · AI学习陪练</title>
+
+    <link href="https://fonts.proxy.ustclug.org/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+
+        :root {
+            --bg-page: #F8F6F0;
+            --bg-card: rgba(255,255,255,0.72);
+            --bg-card-solid: #FFFFFF;
+            --text-primary: #3D3A35;
+            --text-secondary: #6B6560;
+            --theme-radius: 32px;
+            --theme-radius-sm: 16px;
+            --theme-border: 2px solid rgba(255,255,255,0.35);
+            --theme-shadow: 0 16px 48px -12px rgba(0,0,0,0.08);
+            --theme-blur: 12px;
+            --theme-space: 1rem;
+            --transition-speed: 0.35s;
+            --accent-primary: #FF7E5F;
+            --accent-secondary: #FFB199;
+            --accent-glow: rgba(255,126,95,0.25);
+            --btn-bg: linear-gradient(135deg, #FF7E5F, #FFB199);
+            --btn-text: #FFFFFF;
+            --btn-radius: 40px;
+            --btn-padding: 0.9rem 2.4rem;
+            --btn-font-weight: 700;
+            --input-bg: rgba(255,255,255,0.6);
+            --input-border: 1px solid rgba(0,0,0,0.06);
+            --input-focus: #FF7E5F;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        [data-theme="efficiency"] {
+            --theme-radius: 8px;
+            --theme-radius-sm: 6px;
+            --theme-border: 1px solid rgba(0,0,0,0.04);
+            --theme-shadow: 0 4px 16px -6px rgba(0,0,0,0.04);
+            --theme-blur: 0px;
+            --theme-space: 1.5rem;
+            --text-primary: #2D3748;
+            --text-secondary: #4A5568;
+            --accent-primary: #7A8B9E;
+            --accent-secondary: #9AABBE;
+            --accent-glow: rgba(122,139,158,0.15);
+            --btn-bg: #7A8B9E;
+            --btn-text: #FFFFFF;
+            --btn-radius: 8px;
+            --btn-padding: 0.6rem 1.8rem;
+            --btn-font-weight: 600;
+            --input-focus: #7A8B9E;
+            --transition-speed: 0.25s;
+        }
+
+        .container { max-width:1200px; margin:0 auto; padding:0 2rem; }
+
+        /* ===== 导航栏 ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f2b3d, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo i {
+            color: var(--accent-primary);
+            margin-right: 8px;
+            -webkit-text-fill-color: var(--accent-primary);
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color var(--transition-speed);
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .nav-links a:hover { color: var(--accent-primary); }
+        .nav-links a.active { color: var(--accent-primary); font-weight: 600; }
+
+        /* ===== 主题切换按钮 ===== */
+        .theme-toggle-group {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: 40px;
+            padding: 0.2rem;
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+            transition: all var(--transition-speed);
+        }
+        .theme-toggle-btn {
+            border: none;
+            background: transparent;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-speed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--accent-glow);
+            transform: scale(1.05);
+        }
+        .theme-toggle-btn.active {
+            background: var(--accent-primary);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        [data-theme="efficiency"] .theme-toggle-btn.active {
+            background: #7A8B9E;
+            box-shadow: 0 4px 12px rgba(122,139,158,0.3);
+        }
+        .theme-toggle-btn .tooltip {
+            display: none;
+            position: absolute;
+            bottom: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 0.1rem 0.6rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            border: var(--theme-border);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .theme-toggle-btn:hover .tooltip { display: block; }
+
+        /* ===== 通用卡片 ===== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius);
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+            padding: var(--theme-space);
+            transition: all var(--transition-speed);
+        }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            border: none;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            font-weight: var(--btn-font-weight);
+            font-size: 0.95rem;
+            padding: var(--btn-padding);
+            border-radius: var(--btn-radius);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            font-family: var(--font-family);
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 16px -4px var(--accent-glow);
+            text-decoration: none;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px -8px var(--accent-glow);
+        }
+        .btn:active { transform: translateY(0px); }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            box-shadow: none;
+            border: 1.5px solid rgba(0,0,0,0.06);
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.3);
+            box-shadow: none;
+            transform: translateY(-1px);
+        }
+        .btn-sm { padding: 0.4rem 1.2rem; font-size: 0.8rem; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        [data-theme="efficiency"] .btn-outline {
+            border-color: rgba(0,0,0,0.04);
+        }
+        [data-theme="efficiency"] .btn-outline:hover {
+            background: rgba(122,139,158,0.06);
+        }
+
+        /* ===== 输入框 ===== */
+        .input-field {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: var(--input-bg);
+            border: var(--input-border);
+            border-radius: var(--theme-radius);
+            font-size: 0.95rem;
+            font-family: var(--font-family);
+            color: var(--text-primary);
+            transition: all var(--transition-speed);
+            outline: none;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .input-field:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .input-field::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+        .input-field.textarea {
+            border-radius: var(--theme-radius-sm);
+            min-height: 120px;
+            resize: vertical;
+        }
+        [data-theme="efficiency"] .input-field {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        /* ===== 页面标题 ===== */
+        .page-header {
+            text-align: center;
+            padding: 3rem 0 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+        }
+        .page-header h1 span {
+            background: linear-gradient(135deg, #0f2b3d, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* ===== 联系我们布局 ===== */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            padding: 2rem 0 4rem;
+        }
+        @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; } }
+
+        /* ===== 联系方式卡片 ===== */
+        .info-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius);
+            padding: 2rem;
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+        }
+        .info-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .info-card h3 i { color: var(--accent-primary); }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--input-border);
+        }
+        .info-item:last-child { border-bottom: none; }
+        .info-item i {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .info-item .label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .info-item .value {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        /* ===== 社交链接 ===== */
+        .social-links {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .social-links a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card-solid);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all var(--transition-speed);
+            font-size: 0.9rem;
+            border: var(--theme-border);
+        }
+        .social-links a:hover {
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+        }
+
+        /* ===== 商务洽谈横幅 ===== */
+        .biz-banner {
+            background: var(--accent-glow);
+            border-radius: var(--theme-radius-sm);
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .biz-banner i {
+            font-size: 2rem;
+            color: var(--accent-primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .biz-banner p {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .biz-banner .sub {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        /* ===== 表单卡片 ===== */
+        .form-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius);
+            padding: 2rem;
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+        }
+        .form-card label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 1rem;
+        }
+        .form-card .btn-submit { margin-top: 1.5rem; }
+
+        /* ===== Toast ===== */
+        .toast {
+            display: none;
+            background: #22c55e;
+            color: #fff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .toast.show { display: block; }
+        .toast.error { background: #ef4444; }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            border-top: var(--theme-border);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 1.2rem; }
+            .page-header h1 { font-size: 2rem; }
+            .nav-links { gap: 0.8rem; }
+            .nav-links a { font-size: 0.85rem; }
+            .theme-toggle-btn { width: 28px; height: 28px; font-size: 0.9rem; }
+        }
+        @media (max-width: 480px) {
+            .navbar .logo { font-size: 1.2rem; }
+            .navbar { padding: 0.8rem 1rem; }
+            .nav-links a { font-size: 0.75rem; }
+            .nav-links { gap: 0.5rem; }
+            .theme-toggle-btn { width: 24px; height: 24px; font-size: 0.75rem; }
+            .contact-grid { gap: 1.5rem; }
+            .social-links a { font-size: 0.75rem; padding: 0.3rem 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 导航栏 ===== -->
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-robot"></i> AI学习陪练</div>
+        <div class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="index.html#features">功能</a>
+            <a href="index.html#pricing">定价</a>
+            <a href="join.html">加入我们</a>
+            <a href="contact.html" class="active">联系我们</a>
+            <span class="theme-toggle-group">
+                <button class="theme-toggle-btn active" data-theme="youth" id="themeYouth" title="青春版">
+                    <i class="fas fa-sun"></i>
+                    <span class="tooltip">青春版</span>
+                </button>
+                <button class="theme-toggle-btn" data-theme="efficiency" id="themeEfficiency" title="效率版">
+                    <i class="fas fa-moon"></i>
+                    <span class="tooltip">效率版</span>
+                </button>
+            </span>
+            <a href="login.html" class="btn btn-sm btn-outline">登录</a>
+            <a href="login.html" class="btn btn-sm">免费试用</a>
+        </div>
+    </nav>
+
+    <!-- ===== 页面内容 ===== -->
+    <div class="container">
+        <div class="page-header">
+            <h1>📬 联系我们 · <span>期待你的声音</span></h1>
+            <p>任何问题、建议或合作意向，随时与我们取得联系</p>
+        </div>
+
+        <div class="contact-grid">
+            <!-- 左：联系方式 -->
+            <div>
+                <div class="info-card">
+                    <h3><i class="fas fa-address-card"></i> 联系方式</h3>
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <div><div class="label">邮箱</div><div class="value">support@ailearn.com</div></div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-phone-alt"></i>
+                        <div><div class="label">电话</div><div class="value">400-888-9999</div></div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div><div class="label">地址</div><div class="value">广州市天河区天河软件园</div></div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <div><div class="label">工作时间</div><div class="value">周一至周五 9:00 - 18:00</div></div>
+                    </div>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-weixin"></i> 公众号</a>
+                        <a href="#"><i class="fab fa-bilibili"></i> B站</a>
+                        <a href="#"><i class="fab fa-xiaomi"></i> 小红书</a>
+                        <a href="#"><i class="fab fa-github"></i> GitHub</a>
+                    </div>
+                </div>
+                <div class="biz-banner">
+                    <i class="fas fa-rocket"></i>
+                    <p>教育机构合作 · 商务洽谈</p>
+                    <span class="sub">请直接联系：<strong>bd@ailearn.com</strong></span>
+                </div>
+            </div>
+
+            <!-- 右：留言表单 -->
+            <div>
+                <div class="form-card">
+                    <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">✉️ 在线留言</h3>
+                    <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">我们会在24小时内回复你</p>
+                    <form id="contactForm">
+                        <label>姓名 *</label>
+                        <input type="text" id="cName" class="input-field" placeholder="请输入姓名" required>
+                        <label>邮箱 *</label>
+                        <input type="email" id="cEmail" class="input-field" placeholder="请输入邮箱" required>
+                        <label>主题</label>
+                        <input type="text" id="cSubject" class="input-field" placeholder="请简要描述主题">
+                        <label>留言内容 *</label>
+                        <textarea id="cMessage" class="input-field textarea" placeholder="请详细描述你的问题或建议..." required></textarea>
+                        <div class="toast" id="contactToast">✅ 留言已收到！我们会尽快回复你 ✨</div>
+                        <button type="submit" class="btn btn-block btn-submit" id="contactSubmitBtn">发送留言</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 页脚 ===== -->
+    <div class="footer">
+        <div class="container">© 2026 AI学习陪练助手 · 创新思维课程项目</div>
+    </div>
+
+    <!-- ===== 主题切换脚本 ===== -->
+    <script>
+        (function() {
+            const THEME_KEY = 'ai_theme_preference';
+            const youthBtn = document.getElementById('themeYouth');
+            const efficiencyBtn = document.getElementById('themeEfficiency');
+
+            function setTheme(theme) {
+                const root = document.documentElement;
+                root.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                youthBtn.classList.toggle('active', theme === 'youth');
+                efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+            }
+
+            function loadTheme() {
+                let saved;
+                try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+                return saved || 'youth';
+            }
+
+            youthBtn.addEventListener('click', function() { setTheme('youth'); });
+            efficiencyBtn.addEventListener('click', function() { setTheme('efficiency'); });
+
+            setTheme(loadTheme());
+        })();
+    </script>
+
+    <!-- ===== 表单交互脚本 ===== -->
+    <script>
+        (function() {
+            const contactForm = document.getElementById('contactForm');
+            const submitBtn = document.getElementById('contactSubmitBtn');
+            const toast = document.getElementById('contactToast');
+
+            if (contactForm) {
+                contactForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    if (submitBtn.disabled) return;
+
+                    const name = document.getElementById('cName').value.trim();
+                    const email = document.getElementById('cEmail').value.trim();
+                    const subject = document.getElementById('cSubject').value.trim();
+                    const message = document.getElementById('cMessage').value.trim();
+
+                    if (!name || !email || !message) {
+                        toast.textContent = '⚠️ 请填写完整信息（姓名、邮箱、留言内容）';
+                        toast.className = 'toast error show';
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                        return;
+                    }
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                        toast.textContent = '⚠️ 邮箱格式不正确';
+                        toast.className = 'toast error show';
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                        return;
+                    }
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '发送中...';
+
+                    try {
+                        const response = await fetch('http://localhost:8000/api/contact', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name, email, subject, message })
+                        });
+                        const result = await response.json();
+                        if (response.ok) {
+                            toast.textContent = '✅ ' + result.message;
+                            toast.className = 'toast show';
+                            contactForm.reset();
+                            setTimeout(() => toast.classList.remove('show'), 3000);
+                        } else {
+                            const detail = result.detail || '请求失败';
+                            throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+                        }
+                    } catch (err) {
+                        toast.textContent = '❌ ' + err.message;
+                        toast.className = 'toast error show';
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '发送留言';
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

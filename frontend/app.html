@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>AI学习陪练 · 智能答疑</title>
+
+    <link href="https://fonts.proxy.ustclug.org/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+
+    <!-- ===== KaTeX 公式渲染库 ===== -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+
+    <style>
+        /* ... 原有样式保持不变 ... */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+
+        /* ===== 主题变量（与之前相同） ===== */
+        :root {
+            --bg-page: #F8F6F0;
+            --bg-card: rgba(255,255,255,0.72);
+            --bg-card-solid: #FFFFFF;
+            --text-primary: #3D3A35;
+            --text-secondary: #6B6560;
+            --theme-radius: 32px;
+            --theme-radius-sm: 16px;
+            --theme-border: 2px solid rgba(255,255,255,0.35);
+            --theme-shadow: 0 16px 48px -12px rgba(0,0,0,0.08);
+            --theme-blur: 12px;
+            --theme-space: 1rem;
+            --transition-speed: 0.35s;
+            --accent-primary: #FF7E5F;
+            --accent-secondary: #FFB199;
+            --accent-glow: rgba(255,126,95,0.25);
+            --btn-bg: linear-gradient(135deg, #FF7E5F, #FFB199);
+            --btn-text: #FFFFFF;
+            --btn-radius: 40px;
+            --btn-padding: 0.9rem 2.4rem;
+            --btn-font-weight: 700;
+            --input-bg: rgba(255,255,255,0.6);
+            --input-border: 1px solid rgba(0,0,0,0.06);
+            --input-focus: #FF7E5F;
+            --bubble-user-bg: #FF7E5F;
+            --bubble-user-text: #FFFFFF;
+            --bubble-ai-bg: rgba(255,255,255,0.85);
+            --bubble-ai-border: 1px solid rgba(255,255,255,0.6);
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        [data-theme="efficiency"] {
+            --theme-radius: 8px;
+            --theme-radius-sm: 6px;
+            --theme-border: 1px solid rgba(0,0,0,0.04);
+            --theme-shadow: 0 4px 16px -6px rgba(0,0,0,0.04);
+            --theme-blur: 0px;
+            --theme-space: 1.5rem;
+            --text-primary: #2D3748;
+            --text-secondary: #4A5568;
+            --accent-primary: #7A8B9E;
+            --accent-secondary: #9AABBE;
+            --accent-glow: rgba(122,139,158,0.15);
+            --btn-bg: #7A8B9E;
+            --btn-text: #FFFFFF;
+            --btn-radius: 8px;
+            --btn-padding: 0.6rem 1.8rem;
+            --btn-font-weight: 600;
+            --input-focus: #7A8B9E;
+            --bubble-user-bg: #7A8B9E;
+            --bubble-user-text: #FFFFFF;
+            --bubble-ai-bg: rgba(255,255,255,0.92);
+            --bubble-ai-border: 1px solid rgba(0,0,0,0.02);
+            --transition-speed: 0.25s;
+        }
+
+        /* ===== 应用容器 ===== */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* ===== 侧边栏 ===== */
+        .sidebar {
+            width: 300px;
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-right: var(--theme-border);
+            padding: 1.5rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: all var(--transition-speed);
+        }
+        .sidebar .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f2b3d, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+        }
+        .sidebar .logo i {
+            color: var(--accent-primary);
+            margin-right: 8px;
+            -webkit-text-fill-color: var(--accent-primary);
+        }
+
+        .sidebar-theme-toggle {
+            display: flex;
+            gap: 0.3rem;
+            align-items: center;
+            background: var(--bg-card-solid);
+            border-radius: 40px;
+            padding: 0.15rem;
+            border: var(--theme-border);
+            margin-bottom: 1rem;
+            width: fit-content;
+        }
+        .sidebar-theme-toggle button {
+            border: none;
+            background: transparent;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-speed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar-theme-toggle button:hover {
+            background: var(--accent-glow);
+        }
+        .sidebar-theme-toggle button.active {
+            background: var(--accent-primary);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        [data-theme="efficiency"] .sidebar-theme-toggle button.active {
+            background: #7A8B9E;
+            box-shadow: 0 4px 12px rgba(122,139,158,0.3);
+        }
+
+        .user-greeting {
+            background: var(--bg-card-solid);
+            border-radius: var(--theme-radius-sm);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: var(--theme-border);
+        }
+        .user-greeting .name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .user-greeting .meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .knowledge-card {
+            background: var(--bg-card-solid);
+            border-radius: var(--theme-radius-sm);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: var(--theme-border);
+        }
+        .knowledge-card h4 {
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.95rem;
+        }
+        .knowledge-card h4 i {
+            color: var(--accent-primary);
+        }
+        .progress-item {
+            margin-bottom: 0.6rem;
+        }
+        .progress-label {
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .progress-bar {
+            height: 6px;
+            background: var(--input-border);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: var(--accent-primary);
+            transition: width 0.5s ease;
+        }
+        .badge-sm {
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        .diagnosis-card {
+            background: var(--bg-card-solid);
+            border-radius: var(--theme-radius-sm);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: var(--theme-border);
+            border-left: 4px solid var(--accent-primary);
+        }
+        .diagnosis-card h4 {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .diagnosis-card h4 i {
+            color: var(--accent-primary);
+        }
+        .diagnosis-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin: 0;
+        }
+        .diagnosis-card .weakness-tag {
+            display: inline-block;
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            padding: 0.1rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 0.3rem;
+        }
+        .diagnosis-card .celebration {
+            text-align: center;
+            padding: 0.5rem 0;
+        }
+        .diagnosis-card .celebration i {
+            font-size: 2rem;
+            color: #FFD93D;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        .diagnosis-card .celebration p {
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .task-list {
+            list-style: none;
+            margin-top: 0.5rem;
+        }
+        .task-list li {
+            font-size: 0.8rem;
+            padding: 0.25rem 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+        .task-list li i {
+            color: var(--accent-primary);
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            background: none;
+            border: var(--theme-border);
+            border-radius: 40px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-speed);
+            font-family: var(--font-family);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .logout-btn:hover {
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            transition: all var(--transition-speed);
+        }
+        .chat-header {
+            padding: 1rem 2rem;
+            border-bottom: var(--theme-border);
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            transition: all var(--transition-speed);
+        }
+        .chat-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .chat-header h2 i {
+            color: var(--accent-primary);
+        }
+        .chat-header .sub {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: fadeIn 0.2s ease;
+        }
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .message.ai {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            padding: 0.8rem 1.2rem;
+            border-radius: var(--theme-radius-sm);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            transition: all var(--transition-speed);
+        }
+        .message.user .bubble {
+            background: var(--bubble-user-bg);
+            color: var(--bubble-user-text);
+            border-bottom-right-radius: 4px;
+        }
+        .message.ai .bubble {
+            background: var(--bubble-ai-bg);
+            color: var(--text-primary);
+            border: var(--bubble-ai-border);
+            border-bottom-left-radius: 4px;
+        }
+        /* KaTeX 渲染后的公式样式（使公式与文字对齐） */
+        .bubble .katex-display {
+            margin: 0.5rem 0;
+        }
+        .bubble .katex {
+            font-size: 1.05em;
+        }
+
+        .avatar-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-glow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent-primary);
+            font-size: 0.9rem;
+        }
+        [data-theme="efficiency"] .avatar-icon {
+            background: rgba(122,139,158,0.15);
+            color: #7A8B9E;
+        }
+
+        @keyframes fadeIn {
+            from { opacity:0; transform:translateY(6px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        .input-area {
+            padding: 1rem 2rem 1.5rem;
+            border-top: var(--theme-border);
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            transition: all var(--transition-speed);
+        }
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: var(--input-bg);
+            border-radius: 60px;
+            padding: 0.3rem 0.3rem 0.3rem 1.2rem;
+            border: var(--input-border);
+            transition: all var(--transition-speed);
+        }
+        .input-wrapper:focus-within {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .input-wrapper input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+            padding: 0.7rem 0;
+            font-family: var(--font-family);
+            color: var(--text-primary);
+        }
+        .input-wrapper input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+        .input-wrapper button {
+            background: var(--accent-primary);
+            border: none;
+            color: #fff;
+            width: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .input-wrapper button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        .input-wrapper button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .suggestion-chip {
+            background: var(--bg-card-solid);
+            padding: 0.3rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            border: var(--theme-border);
+            color: var(--text-secondary);
+            font-family: var(--font-family);
+        }
+        .suggestion-chip:hover {
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .footer-note {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .typing-indicator .bubble {
+            background: var(--bg-card-solid);
+            color: var(--text-secondary);
+            border: var(--theme-border);
+        }
+
+        .mastery-celebration {
+            text-align: center;
+            padding: 1rem 0.5rem;
+        }
+        .mastery-celebration .big-icon {
+            font-size: 3rem;
+            color: #FFD93D;
+            display: block;
+            margin-bottom: 0.5rem;
+            animation: celebrationBounce 1s ease-in-out infinite alternate;
+        }
+        .mastery-celebration h3 {
+            font-size: 1.2rem;
+            color: var(--accent-primary);
+            margin-bottom: 0.2rem;
+        }
+        .mastery-celebration p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @keyframes celebrationBounce {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .chat-messages { padding: 1rem; }
+            .input-area { padding: 0.8rem 1rem 1rem; }
+            .chat-header { padding: 0.8rem 1rem; }
+            .chat-header h2 { font-size: 1.1rem; }
+        }
+        @media (max-width: 480px) {
+            .chat-messages { padding: 0.8rem; }
+            .message { max-width: 92%; }
+            .bubble { font-size: 0.85rem; padding: 0.6rem 1rem; }
+            .suggestions { gap: 6px; }
+            .suggestion-chip { font-size: 0.7rem; padding: 0.2rem 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 侧边栏 (与之前相同) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo"><i class="fas fa-robot"></i> AI学习陪练</div>
+            <div class="sidebar-theme-toggle">
+                <button class="active" data-theme="youth" id="themeYouth" title="青春版">
+                    <i class="fas fa-sun"></i>
+                </button>
+                <button data-theme="efficiency" id="themeEfficiency" title="效率版">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+            <div class="user-greeting">
+                <div class="name" id="userName">👋 同学</div>
+                <div class="meta">
+                    <span>🔥 连续学习 <span id="streakDays">0</span> 天</span>
+                    <span>🏅 本周提问 <span id="weekQuestions">0</span> 次</span>
+                </div>
+            </div>
+            <div class="knowledge-card">
+                <h4><i class="fas fa-brain"></i> 薄弱点诊断</h4>
+                <div id="knowledgeList"></div>
+                <div class="badge-sm" id="diagnoseTime">最近诊断：刚刚</div>
+            </div>
+            <div class="diagnosis-card" id="diagnosisCard">
+                <h4><i class="fas fa-lightbulb"></i> 学习建议</h4>
+                <div id="diagnosisContent">
+                    <p id="diagnosisText">开始学习吧！多提问才能发现薄弱点 💪</p>
+                    <div id="weaknessTagContainer"></div>
+                </div>
+            </div>
+            <div class="knowledge-card">
+                <h4><i class="fas fa-calendar-alt"></i> 今日学习计划</h4>
+                <ul class="task-list" id="taskList">
+                    <li><i class="far fa-circle"></i> 登录后自动生成</li>
+                </ul>
+            </div>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> 退出登录
+            </button>
+        </aside>
+
+        <!-- 聊天主区域 -->
+        <main class="chat-main">
+            <div class="chat-header">
+                <h2><i class="fas fa-comment-dots"></i> AI 智能陪练</h2>
+                <div class="sub">支持数学 / 英语 / 编程 / 作文批改</div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="avatar-icon"><i class="fas fa-robot"></i></div>
+                    <div class="bubble">✨ 欢迎回来！我是你的 AI 学习陪练。试试问我：“三角函数公式有哪些？”</div>
+                </div>
+            </div>
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="questionInput" placeholder="输入你的问题..." autocomplete="off">
+                    <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                <div class="suggestions">
+                    <span class="suggestion-chip" data-q="三角函数sin30°等于多少？">📐 三角函数</span>
+                    <span class="suggestion-chip" data-q="二次函数顶点式怎么推导？">📈 二次函数</span>
+                    <span class="suggestion-chip" data-q="用Python写一个冒泡排序">💻 编程陪练</span>
+                    <span class="suggestion-chip" data-q="英语作文：如何保护环境？">✍️ 作文批改</span>
+                </div>
+                <div class="footer-note">🎙️ 语音输入即将上线 · 📸 拍照搜题开发中</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== 主题切换脚本（与之前相同） ===== -->
+    <script>
+        (function() {
+            const THEME_KEY = 'ai_theme_preference';
+            const youthBtn = document.getElementById('themeYouth');
+            const efficiencyBtn = document.getElementById('themeEfficiency');
+
+            function setTheme(theme) {
+                const root = document.documentElement;
+                root.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                youthBtn.classList.toggle('active', theme === 'youth');
+                efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+                window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
+            }
+
+            function loadTheme() {
+                let saved;
+                try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+                return saved || 'youth';
+            }
+
+            youthBtn.addEventListener('click', function() { setTheme('youth'); });
+            efficiencyBtn.addEventListener('click', function() { setTheme('efficiency'); });
+
+            window.addEventListener('storage', function(e) {
+                if (e.key === THEME_KEY) {
+                    const theme = e.newValue || 'youth';
+                    document.documentElement.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                    youthBtn.classList.toggle('active', theme === 'youth');
+                    efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                }
+            });
+
+            window.addEventListener('themeChanged', function(e) {
+                const theme = e.detail.theme || 'youth';
+                document.documentElement.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                youthBtn.classList.toggle('active', theme === 'youth');
+                efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+            });
+
+            setTheme(loadTheme());
+        })();
+    </script>
+
+    <!-- ===== 主应用脚本 ===== -->
+    <script>
+        (function() {
+            const API_BASE = 'http://localhost:8000';
+            let currentUser = null;
+            let isAllMastered = false;
+
+            // ===== 从 localStorage 读取用户信息 =====
+            const stored = localStorage.getItem('user');
+            if (!stored) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                currentUser = JSON.parse(stored);
+            } catch (e) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // ===== DOM 引用 =====
+            const chatMessages = document.getElementById('chatMessages');
+            const questionInput = document.getElementById('questionInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const userName = document.getElementById('userName');
+            const knowledgeList = document.getElementById('knowledgeList');
+            const taskList = document.getElementById('taskList');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const diagnosisText = document.getElementById('diagnosisText');
+            const weaknessTagContainer = document.getElementById('weaknessTagContainer');
+            const diagnosisContent = document.getElementById('diagnosisContent');
+
+            // ===== 渲染知识图谱（含全部掌握庆祝） =====
+            function renderKnowledge(knowledge) {
+                if (!knowledge || Object.keys(knowledge).length === 0) {
+                    isAllMastered = true;
+                    knowledgeList.innerHTML = `
+                        <div class="mastery-celebration">
+                            <span class="big-icon">🎉</span>
+                            <h3>全部掌握！</h3>
+                            <p>所有知识点已完全掌握，<br>继续保持学习热情！</p>
+                        </div>
+                    `;
+                    updateDiagnosisForAllMastered();
+                    return;
+                }
+                isAllMastered = false;
+                const colors = ['#f97316', '#facc15', '#22c55e'];
+                let html = '';
+                for (const [key, value] of Object.entries(knowledge)) {
+                    const pct = Math.round(value * 100);
+                    const color = pct < 50 ? colors[0] : (pct < 75 ? colors[1] : colors[2]);
+                    html += `
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>${key}</span>
+                                <span>${pct}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:${pct}%;background:${color};"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+                knowledgeList.innerHTML = html;
+            }
+
+            function updateTasks(knowledge) {
+                if (!knowledge || Object.keys(knowledge).length === 0) {
+                    taskList.innerHTML = `
+                        <li><i class="fas fa-check-circle" style="color:#22c55e;"></i> 所有知识点已掌握！</li>
+                        <li><i class="far fa-circle"></i> 挑战更高难度</li>
+                        <li><i class="far fa-circle"></i> 尝试综合应用题</li>
+                    `;
+                    return;
+                }
+                let minKey = null, minVal = 1;
+                for (const [k, v] of Object.entries(knowledge)) {
+                    if (v < minVal) { minVal = v; minKey = k; }
+                }
+                let tasks = [];
+                if (minKey) tasks.push(`📘 攻克薄弱点：${minKey} 专项练习（5题）`);
+                tasks.push('📖 复习今日课堂笔记', '🧠 AI 口语陪练 10 分钟', '✅ 完成 2 道举一反三题目');
+                taskList.innerHTML = tasks.map(t => `<li><i class="far fa-circle"></i> ${t}</li>`).join('');
+            }
+
+            function updateDiagnosisForAllMastered() {
+                diagnosisContent.innerHTML = `
+                    <div class="celebration">
+                        <i class="fas fa-trophy" style="font-size:2.5rem; color:#FFD93D;"></i>
+                        <p style="font-weight:600; color:var(--accent-primary); margin-top:0.3rem;">🎊 恭喜你！所有知识点已完全掌握！</p>
+                        <p style="font-size:0.8rem; color:var(--text-secondary);">你已经成为学习小达人，继续挑战新领域吧！</p>
+                    </div>
+                `;
+                weaknessTagContainer.innerHTML = '';
+            }
+
+            function loadDiagnosisFromReport(report) {
+                if (!report) return;
+                if (!report.all_points || Object.keys(report.all_points).length === 0) {
+                    updateDiagnosisForAllMastered();
+                    return;
+                }
+                diagnosisContent.innerHTML = `
+                    <p id="diagnosisText">${report.suggestion}</p>
+                    <div id="weaknessTagContainer"></div>
+                `;
+                const newContainer = document.getElementById('weaknessTagContainer');
+                if (newContainer && report.weakest) {
+                    newContainer.innerHTML = `
+                        <span class="weakness-tag">⚠️ 最薄弱：${report.weakest} (${Math.round(report.weakest_level*100)}%)</span>
+                        <span class="weakness-tag" style="background:#d1fae5;color:#065f46;">💪 最强：${report.strongest} (${Math.round(report.strongest_level*100)}%)</span>
+                    `;
+                }
+            }
+
+            async function loadDiagnosis() {
+                if (!currentUser) return;
+                try {
+                    const response = await fetch(`${API_BASE}/api/weakness/${currentUser.user_id}`);
+                    const data = await response.json();
+                    if (data.code === 200) {
+                        const report = data.report;
+                        loadDiagnosisFromReport(report);
+                    }
+                } catch (err) {
+                    console.error('加载诊断建议失败:', err);
+                }
+            }
+
+            // ===== 添加消息 =====
+            function addMessage(text, isUser) {
+                const div = document.createElement('div');
+                div.className = `message ${isUser ? 'user' : 'ai'}`;
+                const avatar = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+                div.innerHTML = `
+                    <div class="avatar-icon">${avatar}</div>
+                    <div class="bubble">${text.replace(/\n/g, '<br>')}</div>
+                `;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // ===== 流式提问（含公式渲染） =====
+            let typingIndicator = null;
+
+            function showTyping() {
+                if (typingIndicator) return;
+                const div = document.createElement('div');
+                div.className = 'message ai typing-indicator';
+                div.id = 'typingIndicator';
+                div.innerHTML = `
+                    <div class="avatar-icon"><i class="fas fa-robot"></i></div>
+                    <div class="bubble">✍️ 正在思考...</div>
+                `;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                typingIndicator = div;
+            }
+
+            function hideTyping() {
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                    typingIndicator = null;
+                }
+            }
+
+            async function handleAsk(question) {
+                if (!currentUser || !question.trim()) return;
+
+                addMessage(question, true);
+                questionInput.value = '';
+                sendBtn.disabled = true;
+
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'message ai';
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.textContent = '✍️ 正在思考...';
+                const avatar = document.createElement('div');
+                avatar.className = 'avatar-icon';
+                avatar.innerHTML = '<i class="fas fa-robot"></i>';
+                aiDiv.appendChild(avatar);
+                aiDiv.appendChild(bubble);
+                chatMessages.appendChild(aiDiv);
+                let fullAnswer = '';
+
+                try {
+                    const response = await fetch(`${API_BASE}/api/ask`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: currentUser.user_id,
+                            question: question
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`HTTP ${response.status}: ${errorText}`);
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder('utf-8');
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        const chunk = decoder.decode(value, { stream: true });
+                        fullAnswer += chunk;
+                        bubble.textContent = fullAnswer;
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+
+                    if (!fullAnswer.trim()) {
+                        bubble.textContent = '🤔 AI 没有返回内容，请换个问法。';
+                    } else {
+                        // 设置最终文本
+                        bubble.textContent = fullAnswer;
+
+                        // ===== 关键：渲染数学公式 =====
+                        try {
+                            if (window.renderMathInElement) {
+                                window.renderMathInElement(bubble, {
+                                    delimiters: [
+                                        { left: '\\[', right: '\\]', display: true },
+                                        { left: '\\(', right: '\\)', display: false }
+                                    ],
+                                    throwOnError: false
+                                });
+                            } else {
+                                console.warn('KaTeX 尚未加载，请检查网络');
+                            }
+                        } catch (e) {
+                            console.warn('公式渲染失败:', e);
+                            // 保留纯文本，不影响使用
+                        }
+
+                        // 滚动到最新消息
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+
+                    // 更新提问计数
+                    const weekSpan = document.getElementById('weekQuestions');
+                    if (weekSpan) {
+                        weekSpan.textContent = parseInt(weekSpan.textContent || 0) + 1;
+                    }
+
+                    // ===== 刷新知识图谱 =====
+                    const knowledgeResponse = await fetch(`${API_BASE}/api/knowledge/${currentUser.user_id}`);
+                    const knowledgeData = await knowledgeResponse.json();
+                    if (knowledgeData.code === 200) {
+                        currentUser.knowledge = knowledgeData.knowledge;
+                        renderKnowledge(currentUser.knowledge);
+                        updateTasks(currentUser.knowledge);
+                        localStorage.setItem('user', JSON.stringify(currentUser));
+                    }
+
+                    // ===== 刷新诊断建议 =====
+                    await loadDiagnosis();
+
+                } catch (err) {
+                    console.error('流式请求失败:', err);
+                    bubble.textContent = '❌ 请求失败: ' + err.message;
+                    bubble.style.color = '#ef4444';
+                } finally {
+                    sendBtn.disabled = false;
+                    questionInput.focus();
+                }
+            }
+
+            // ===== 初始化 =====
+            async function initApp() {
+                userName.textContent = `👋 ${currentUser.username}`;
+                const knowledgeResponse = await fetch(`${API_BASE}/api/knowledge/${currentUser.user_id}`);
+                const knowledgeData = await knowledgeResponse.json();
+                if (knowledgeData.code === 200) {
+                    currentUser.knowledge = knowledgeData.knowledge;
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                }
+                renderKnowledge(currentUser.knowledge);
+                updateTasks(currentUser.knowledge);
+                document.getElementById('streakDays').textContent = Math.floor(Math.random() * 20 + 1);
+                document.getElementById('weekQuestions').textContent = '0';
+                await loadDiagnosis();
+            }
+
+            // ===== 事件绑定 =====
+            sendBtn.addEventListener('click', () => handleAsk(questionInput.value));
+            questionInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleAsk(questionInput.value);
+            });
+
+            document.querySelectorAll('.suggestion-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const q = chip.getAttribute('data-q');
+                    questionInput.value = q;
+                    handleAsk(q);
+                });
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                localStorage.removeItem('user');
+                window.location.href = 'index.html';
+            });
+
+            initApp();
+        })();
+    </script>
+
+</body>
+</html>

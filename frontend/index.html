@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI学习陪练</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 只保留页面特有样式，通用样式从 style.css 加载 */
+        .container { max-width:1200px; margin:0 auto; padding:0 2rem; }
+        .navbar { display:flex; justify-content:space-between; align-items:center; padding:1.2rem 0; }
+        .logo { font-size:1.6rem; font-weight:800; background:linear-gradient(135deg,#0f2b3d,var(--primary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .nav-links { display:flex; gap:2rem; align-items:center; }
+        .nav-links a { text-decoration:none; font-weight:500; color:var(--text2); }
+        .nav-links a:hover { color:var(--primary); }
+        .hero { display:flex; align-items:center; gap:3rem; padding:3rem 0 5rem; flex-wrap:wrap; }
+        .hero-text { flex:1; min-width:300px; }
+        .hero-text h1 { font-size:3.2rem; font-weight:800; line-height:1.2; }
+        .hero-text h1 span { background:linear-gradient(135deg,#0f2b3d,var(--primary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .hero-text p { font-size:1.2rem; color:var(--text2); margin:1.5rem 0; }
+        .hero-image { flex:1; text-align:center; font-size:8rem; color:var(--primary); animation:float 4s ease-in-out infinite; }
+        @keyframes float { 50% { transform:translateY(-15px); } }
+        .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:2rem; }
+        .feat-card { text-align:center; padding:2rem; }
+        .feat-card i { font-size:2.5rem; color:var(--primary); }
+        .pricing-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:2rem; }
+        .price-card { text-align:center; padding:2rem; min-width:220px; flex:1; max-width:300px; }
+        .price-card.popular { border-top:4px solid var(--primary); }
+        .price-card .amount { font-size:2.5rem; font-weight:800; }
+        .footer { text-align:center; padding:2rem 0; color:var(--text2); opacity:0.7; border-top:2px solid rgba(255,255,255,0.35); margin-top:2rem; }
+        @media (max-width:768px) { .hero-text h1 { font-size:2.2rem; } .nav-links { gap:1rem; } }
+    </style>
+</head>
+<body>
+    <!-- 导航 -->
+    <nav class="navbar container">
+        <div class="logo">🧠 AI学习陪练</div>
+        <div class="nav-links">
+            <a href="#features">功能</a>
+            <a href="#pricing">定价</a>
+            <a href="join.html">加入我们</a>
+            <a href="contact.html">联系我们</a>
+            <a href="login.html" class="btn btn-outline">登录</a>
+            <a href="login.html" class="btn">免费试用</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="container">
+        <div class="hero">
+            <div class="hero-text">
+                <div style="display:inline-block; background:var(--glow); padding:0.2rem 1rem; border-radius:40px; font-size:0.8rem; color:var(--primary); font-weight:600; margin-bottom:1rem;">新一代 AI 学习伴侣</div>
+                <h1>AI陪你学，<br><span>进步看得见</span></h1>
+                <p>7×24小时智能答疑 + 知识图谱诊断 + 个性化规划</p>
+                <a href="login.html" class="btn" style="padding:0.8rem 2.5rem; font-size:1.1rem;">🚀 开始学习</a>
+            </div>
+            <div class="hero-image">🧑‍🏫</div>
+        </div>
+    </div>
+
+    <!-- 功能 -->
+    <section id="features" style="padding:4rem 0; background:var(--bg);">
+        <div class="container">
+            <h2 style="text-align:center; font-size:2.2rem; font-weight:700;">✨ 重新定义学习陪伴</h2>
+            <p style="text-align:center; color:var(--text2); max-width:600px; margin:0 auto 3rem;">从智能答疑到学情诊断，AI全程陪伴</p>
+            <div class="grid-3">
+                <div class="card feat-card"><i class="fas fa-comments"></i><h3>智能答疑</h3><p>文字、语音、拍照搜题，分层讲解</p></div>
+                <div class="card feat-card"><i class="fas fa-project-diagram"></i><h3>知识图谱诊断</h3><p>动态追踪掌握度，精准定位薄弱点</p></div>
+                <div class="card feat-card"><i class="fas fa-heart"></i><h3>情感陪伴</h3><p>情绪识别+鼓励话语，提升内驱力</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 定价 -->
+    <section id="pricing" style="padding:4rem 0;">
+        <div class="container">
+            <h2 style="text-align:center; font-size:2.2rem; font-weight:700;">💎 选择方案</h2>
+            <p style="text-align:center; color:var(--text2); max-width:600px; margin:0 auto 3rem;">免费体验 · 按需升级</p>
+            <div class="pricing-grid">
+                <div class="card price-card"><h3>免费版</h3><div class="amount">¥0 <small style="font-size:1rem;color:var(--text2);">/永久</small></div><a href="login.html" class="btn btn-outline" style="display:block;margin-top:1rem;">当前使用</a></div>
+                <div class="card price-card popular"><h3>🔥 月卡</h3><div class="amount">¥29 <small style="font-size:1rem;color:var(--text2);">/月</small></div><a href="login.html" class="btn" style="display:block;margin-top:1rem;">立即开通</a></div>
+                <div class="card price-card"><h3>⭐ 年卡</h3><div class="amount">¥269 <small style="font-size:1rem;color:var(--text2);">/年</small></div><a href="login.html" class="btn" style="display:block;margin-top:1rem;background:var(--text);">省40%</a></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer container">© 2026 AI学习陪练助手 · 创新思维课程项目</div>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>加入我们 · AI学习陪练</title>
+
+    <link href="https://fonts.proxy.ustclug.org/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+
+        /* ===== 主题变量 ===== */
+        :root {
+            --bg-page: #F8F6F0;
+            --bg-card: rgba(255,255,255,0.72);
+            --bg-card-solid: #FFFFFF;
+            --text-primary: #3D3A35;
+            --text-secondary: #6B6560;
+            --theme-radius: 32px;
+            --theme-radius-sm: 16px;
+            --theme-border: 2px solid rgba(255,255,255,0.35);
+            --theme-shadow: 0 16px 48px -12px rgba(0,0,0,0.08);
+            --theme-blur: 12px;
+            --theme-space: 1rem;
+            --transition-speed: 0.35s;
+            --accent-primary: #FF7E5F;
+            --accent-secondary: #FFB199;
+            --accent-glow: rgba(255,126,95,0.25);
+            --btn-bg: linear-gradient(135deg, #FF7E5F, #FFB199);
+            --btn-text: #FFFFFF;
+            --btn-radius: 40px;
+            --btn-padding: 0.9rem 2.4rem;
+            --btn-font-weight: 700;
+            --input-bg: rgba(255,255,255,0.6);
+            --input-border: 1px solid rgba(0,0,0,0.06);
+            --input-focus: #FF7E5F;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        [data-theme="efficiency"] {
+            --theme-radius: 8px;
+            --theme-radius-sm: 6px;
+            --theme-border: 1px solid rgba(0,0,0,0.04);
+            --theme-shadow: 0 4px 16px -6px rgba(0,0,0,0.04);
+            --theme-blur: 0px;
+            --theme-space: 1.5rem;
+            --text-primary: #2D3748;
+            --text-secondary: #4A5568;
+            --accent-primary: #7A8B9E;
+            --accent-secondary: #9AABBE;
+            --accent-glow: rgba(122,139,158,0.15);
+            --btn-bg: #7A8B9E;
+            --btn-text: #FFFFFF;
+            --btn-radius: 8px;
+            --btn-padding: 0.6rem 1.8rem;
+            --btn-font-weight: 600;
+            --input-focus: #7A8B9E;
+            --transition-speed: 0.25s;
+        }
+
+        .container { max-width:1200px; margin:0 auto; padding:0 2rem; }
+
+        /* ===== 导航栏 ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f2b3d, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo i {
+            color: var(--accent-primary);
+            margin-right: 8px;
+            -webkit-text-fill-color: var(--accent-primary);
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color var(--transition-speed);
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .nav-links a:hover { color: var(--accent-primary); }
+        .nav-links a.active { color: var(--accent-primary); font-weight: 600; }
+
+        /* ===== 主题切换按钮 ===== */
+        .theme-toggle-group {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: 40px;
+            padding: 0.2rem;
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+            transition: all var(--transition-speed);
+        }
+        .theme-toggle-btn {
+            border: none;
+            background: transparent;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-speed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--accent-glow);
+            transform: scale(1.05);
+        }
+        .theme-toggle-btn.active {
+            background: var(--accent-primary);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        [data-theme="efficiency"] .theme-toggle-btn.active {
+            background: #7A8B9E;
+            box-shadow: 0 4px 12px rgba(122,139,158,0.3);
+        }
+        .theme-toggle-btn .tooltip {
+            display: none;
+            position: absolute;
+            bottom: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 0.1rem 0.6rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            border: var(--theme-border);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .theme-toggle-btn:hover .tooltip { display: block; }
+
+        /* ===== 通用卡片 ===== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius);
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+            padding: var(--theme-space);
+            transition: all var(--transition-speed);
+        }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            border: none;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            font-weight: var(--btn-font-weight);
+            font-size: 0.95rem;
+            padding: var(--btn-padding);
+            border-radius: var(--btn-radius);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            font-family: var(--font-family);
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 16px -4px var(--accent-glow);
+            text-decoration: none;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px -8px var(--accent-glow);
+        }
+        .btn:active { transform: translateY(0px); }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            box-shadow: none;
+            border: 1.5px solid rgba(0,0,0,0.06);
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.3);
+            box-shadow: none;
+            transform: translateY(-1px);
+        }
+        .btn-sm { padding: 0.4rem 1.2rem; font-size: 0.8rem; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        [data-theme="efficiency"] .btn-outline {
+            border-color: rgba(0,0,0,0.04);
+        }
+        [data-theme="efficiency"] .btn-outline:hover {
+            background: rgba(122,139,158,0.06);
+        }
+
+        /* ===== 输入框 ===== */
+        .input-field {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: var(--input-bg);
+            border: var(--input-border);
+            border-radius: var(--theme-radius);
+            font-size: 0.95rem;
+            font-family: var(--font-family);
+            color: var(--text-primary);
+            transition: all var(--transition-speed);
+            outline: none;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .input-field:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .input-field::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+        .input-field.textarea {
+            border-radius: var(--theme-radius-sm);
+            min-height: 100px;
+            resize: vertical;
+        }
+        [data-theme="efficiency"] .input-field {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        /* ===== 页面标题 ===== */
+        .page-header {
+            text-align: center;
+            padding: 3rem 0 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+        }
+        .page-header h1 span {
+            background: linear-gradient(135deg, #0f2b3d, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* ===== 加入我们布局 ===== */
+        .join-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 3rem;
+            padding: 2rem 0 4rem;
+        }
+        @media (max-width: 768px) { .join-grid { grid-template-columns: 1fr; } }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i { color: var(--accent-primary); }
+
+        /* ===== 岗位分类 ===== */
+        .job-category {
+            margin-bottom: 2rem;
+        }
+        .job-category .cat-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid var(--input-border);
+        }
+        .job-category .cat-title i {
+            color: var(--accent-primary);
+            font-size: 0.9rem;
+        }
+
+        .job-item {
+            background: var(--bg-card-solid);
+            border-radius: var(--theme-radius-sm);
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 0.8rem;
+            border: var(--theme-border);
+            transition: all var(--transition-speed);
+            cursor: default;
+        }
+        .job-item:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 4px 12px var(--accent-glow);
+            transform: translateX(4px);
+        }
+        .job-item .job-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 0.8rem;
+        }
+        .job-item h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+        .job-item .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem 0.5rem;
+        }
+        .job-item .tag {
+            display: inline-block;
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.1rem 0.7rem;
+            border-radius: 30px;
+        }
+        .job-item .tag.fulltime { background: #dbeafe; color: #1B2A4A; }
+        .job-item .tag.parttime { background: #fef3c7; color: #92400e; }
+        .job-item .tag.intern { background: #d1fae5; color: #065f46; }
+        .job-item .tag.remote { background: #ede9fe; color: #5b21b6; }
+        .job-item .tag.onsite { background: #fce7f3; color: #9d174d; }
+        .job-item .tag.hot { background: #fee2e2; color: #991b1b; animation: pulseTag 2s ease-in-out infinite; }
+        @keyframes pulseTag {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .job-item p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.4rem;
+            line-height: 1.5;
+        }
+
+        /* ===== 表单 ===== */
+        .form-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius);
+            padding: 2rem;
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+        }
+        .form-card label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 1rem;
+        }
+        .form-card .file-upload {
+            border: 2px dashed var(--input-border);
+            border-radius: var(--theme-radius-sm);
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            margin-top: 0.3rem;
+        }
+        .form-card .file-upload:hover {
+            border-color: var(--accent-primary);
+            background: var(--accent-glow);
+        }
+        .form-card .btn-submit { margin-top: 1.5rem; }
+
+        /* ===== Toast ===== */
+        .toast {
+            display: none;
+            background: #22c55e;
+            color: #fff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .toast.show { display: block; }
+        .toast.error { background: #ef4444; }
+
+        /* ===== 统计条 ===== */
+        .stats-mini {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius-sm);
+            padding: 1rem 1.5rem;
+            border: var(--theme-border);
+            margin-bottom: 1.5rem;
+        }
+        .stats-mini .stat-item {
+            text-align: center;
+        }
+        .stats-mini .stat-item .num {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+        }
+        .stats-mini .stat-item .lbl {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            border-top: var(--theme-border);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 1.2rem; }
+            .page-header h1 { font-size: 2rem; }
+            .nav-links { gap: 0.8rem; }
+            .nav-links a { font-size: 0.85rem; }
+            .theme-toggle-btn { width: 28px; height: 28px; font-size: 0.9rem; }
+            .job-item .job-header { flex-direction: column; align-items: flex-start; }
+        }
+        @media (max-width: 480px) {
+            .navbar .logo { font-size: 1.2rem; }
+            .navbar { padding: 0.8rem 1rem; }
+            .nav-links a { font-size: 0.75rem; }
+            .nav-links { gap: 0.5rem; }
+            .theme-toggle-btn { width: 24px; height: 24px; font-size: 0.75rem; }
+            .join-grid { gap: 1.5rem; }
+            .stats-mini { gap: 1rem; }
+            .stats-mini .stat-item .num { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 导航栏 ===== -->
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-robot"></i> AI学习陪练</div>
+        <div class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="index.html#features">功能</a>
+            <a href="index.html#pricing">定价</a>
+            <a href="join.html" class="active">加入我们</a>
+            <a href="contact.html">联系我们</a>
+            <span class="theme-toggle-group">
+                <button class="theme-toggle-btn active" data-theme="youth" id="themeYouth" title="青春版">
+                    <i class="fas fa-sun"></i>
+                    <span class="tooltip">青春版</span>
+                </button>
+                <button class="theme-toggle-btn" data-theme="efficiency" id="themeEfficiency" title="效率版">
+                    <i class="fas fa-moon"></i>
+                    <span class="tooltip">效率版</span>
+                </button>
+            </span>
+            <a href="login.html" class="btn btn-sm btn-outline">登录</a>
+            <a href="login.html" class="btn btn-sm">免费试用</a>
+        </div>
+    </nav>
+
+    <!-- ===== 页面内容 ===== -->
+    <div class="container">
+        <div class="page-header">
+            <h1>🚀 加入我们 · <span>一起改变教育</span></h1>
+            <p>用AI技术让每个孩子都能拥有专属学习导师，我们在寻找同路人</p>
+        </div>
+
+        <!-- ===== 统计条 ===== -->
+        <div class="stats-mini">
+            <div class="stat-item">
+                <span class="num">12</span>
+                <span class="lbl">热招岗位</span>
+            </div>
+            <div class="stat-item">
+                <span class="num">4</span>
+                <span class="lbl">城市可选</span>
+            </div>
+            <div class="stat-item">
+                <span class="num">3</span>
+                <span class="lbl">实习机会</span>
+            </div>
+            <div class="stat-item">
+                <span class="num">🔥</span>
+                <span class="lbl">急聘中</span>
+            </div>
+        </div>
+
+        <div class="join-grid">
+            <!-- 左：招聘岗位 -->
+            <div>
+
+                <!-- ===== 技术研发类 ===== -->
+                <div class="job-category">
+                    <div class="cat-title"><i class="fas fa-code"></i> 技术研发 · 6个岗位</div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>算法工程师（NLP方向）</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                                <span class="tag hot">🔥 急聘</span>
+                            </div>
+                        </div>
+                        <p>负责大模型微调、RAG系统搭建、知识图谱构建，要求有PyTorch/Transformers经验。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>全栈开发工程师</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责FastAPI后端开发、小程序/Web前端优化，要求熟悉Python/React或Vue。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>AI训练师 / 数据标注专家</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag remote">远程</span>
+                            </div>
+                        </div>
+                        <p>负责教育领域数据标注、模型评测、Prompt工程优化，对AI输出质量负责。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>移动端开发工程师（Flutter）</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责App（iOS/Android）开发，要求有Flutter项目经验，熟悉跨端性能优化。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>DevOps / SRE 工程师</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag remote">远程</span>
+                            </div>
+                        </div>
+                        <p>负责CI/CD流水线搭建、云架构运维、监控告警体系，保障服务稳定性。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>测试工程师（AI方向）</h3>
+                            <div class="tags">
+                                <span class="tag parttime">兼职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责AI产品功能测试、自动化测试脚本编写，保障产品交付质量。</p>
+                    </div>
+                </div>
+
+                <!-- ===== 产品与设计类 ===== -->
+                <div class="job-category">
+                    <div class="cat-title"><i class="fas fa-paint-brush"></i> 产品与设计 · 2个岗位</div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>教育产品经理</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责产品规划、用户调研、需求分析，要求有教育或AI产品经验。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>UI/UX 设计师</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责产品界面设计、用户体验优化、设计系统维护，要求有教育类产品设计经验。</p>
+                    </div>
+                </div>
+
+                <!-- ===== 教学与内容类 ===== -->
+                <div class="job-category">
+                    <div class="cat-title"><i class="fas fa-book-open"></i> 教学与内容 · 2个岗位</div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>学科教研专家（数学/英语/物理）</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                                <span class="tag hot">🔥 急聘</span>
+                            </div>
+                        </div>
+                        <p>负责学科知识体系搭建、教学资源设计、AI学习内容审核，要求有教学经验。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>学习体验设计师</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag remote">远程</span>
+                            </div>
+                        </div>
+                        <p>负责设计AI陪练的学习路径、游戏化机制、用户成长体系，提升学习粘性。</p>
+                    </div>
+                </div>
+
+                <!-- ===== 运营与市场类 ===== -->
+                <div class="job-category">
+                    <div class="cat-title"><i class="fas fa-bullhorn"></i> 运营与市场 · 3个岗位</div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>用户运营经理</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责用户增长、社群运营、活动策划、数据分析，提升用户活跃与留存。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>新媒体运营 / 内容运营</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责公众号、B站、小红书等平台内容创作与分发，打造品牌影响力。</p>
+                    </div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>商务拓展（BD）</h3>
+                            <div class="tags">
+                                <span class="tag fulltime">全职</span>
+                                <span class="tag onsite">广州</span>
+                            </div>
+                        </div>
+                        <p>负责教育机构合作、渠道拓展、商务谈判，推动B端业务增长。</p>
+                    </div>
+                </div>
+
+                <!-- ===== 校园招聘 ===== -->
+                <div class="job-category">
+                    <div class="cat-title"><i class="fas fa-graduation-cap"></i> 校园招聘 · 1个岗位</div>
+
+                    <div class="job-item">
+                        <div class="job-header">
+                            <h3>校园大使（实习生）</h3>
+                            <div class="tags">
+                                <span class="tag intern">实习</span>
+                                <span class="tag remote">远程</span>
+                            </div>
+                        </div>
+                        <p>负责校园推广、用户增长、活动策划，要求在校大学生，有社群运营经验优先。</p>
+                    </div>
+                </div>
+
+                <div style="margin-top:1.5rem; font-size:0.9rem; color:var(--text-secondary); padding:1rem; background:var(--accent-glow); border-radius:var(--theme-radius-sm); text-align:center;">
+                    <i class="fas fa-envelope"></i> 也可将简历发送至：<strong style="color:var(--accent-primary);">hr@ailearn.com</strong>
+                </div>
+            </div>
+
+            <!-- 右：投递表单 -->
+            <div>
+                <div class="form-card">
+                    <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">📄 投递简历</h3>
+                    <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">我们将在3个工作日内回复</p>
+                    <form id="joinForm" enctype="multipart/form-data">
+                        <label>姓名 *</label>
+                        <input type="text" id="jName" class="input-field" placeholder="请输入姓名" required>
+
+                        <label>手机号 *</label>
+                        <input type="tel" id="jPhone" class="input-field" placeholder="请输入手机号" required>
+
+                        <label>邮箱 *</label>
+                        <input type="email" id="jEmail" class="input-field" placeholder="请输入邮箱" required>
+
+                        <label>意向岗位 *</label>
+                        <select id="jPosition" class="input-field" required>
+                            <option value="">请选择意向岗位</option>
+                            <optgroup label="技术研发">
+                                <option>算法工程师（NLP方向）</option>
+                                <option>全栈开发工程师</option>
+                                <option>AI训练师 / 数据标注专家</option>
+                                <option>移动端开发工程师（Flutter）</option>
+                                <option>DevOps / SRE 工程师</option>
+                                <option>测试工程师（AI方向）</option>
+                            </optgroup>
+                            <optgroup label="产品与设计">
+                                <option>教育产品经理</option>
+                                <option>UI/UX 设计师</option>
+                            </optgroup>
+                            <optgroup label="教学与内容">
+                                <option>学科教研专家（数学/英语/物理）</option>
+                                <option>学习体验设计师</option>
+                            </optgroup>
+                            <optgroup label="运营与市场">
+                                <option>用户运营经理</option>
+                                <option>新媒体运营 / 内容运营</option>
+                                <option>商务拓展（BD）</option>
+                            </optgroup>
+                            <optgroup label="校园招聘">
+                                <option>校园大使（实习生）</option>
+                            </optgroup>
+                        </select>
+
+                        <label>个人简介</label>
+                        <textarea id="jIntro" class="input-field textarea" placeholder="请简要介绍你的经历、技能和加入我们的理由..."></textarea>
+
+                        <label>简历附件 *</label>
+                        <div class="file-upload" id="fileUpload">
+                            <i class="fas fa-cloud-upload-alt" style="font-size:1.8rem; display:block; margin-bottom:0.5rem;"></i>
+                            点击上传简历 (PDF/Word，≤5MB)
+                            <input type="file" id="jFile" accept=".pdf,.doc,.docx" style="display:none;">
+                        </div>
+
+                        <div class="toast" id="joinToast">✅ 简历投递成功！我们会尽快联系你 🎉</div>
+                        <button type="submit" class="btn btn-block btn-submit" id="submitBtn">提交申请</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 页脚 ===== -->
+    <div class="footer">
+        <div class="container">© 2026 AI学习陪练助手 · 创新思维课程项目</div>
+    </div>
+
+    <!-- ===== 主题切换脚本 ===== -->
+    <script>
+        (function() {
+            const THEME_KEY = 'ai_theme_preference';
+            const youthBtn = document.getElementById('themeYouth');
+            const efficiencyBtn = document.getElementById('themeEfficiency');
+
+            function setTheme(theme) {
+                const root = document.documentElement;
+                root.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                youthBtn.classList.toggle('active', theme === 'youth');
+                efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+                window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
+            }
+
+            function loadTheme() {
+                let saved;
+                try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+                return saved || 'youth';
+            }
+
+            youthBtn.addEventListener('click', function() { setTheme('youth'); });
+            efficiencyBtn.addEventListener('click', function() { setTheme('efficiency'); });
+
+            // 监听其他页面切换
+            window.addEventListener('storage', function(e) {
+                if (e.key === THEME_KEY) {
+                    const theme = e.newValue || 'youth';
+                    document.documentElement.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                    youthBtn.classList.toggle('active', theme === 'youth');
+                    efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                }
+            });
+
+            window.addEventListener('themeChanged', function(e) {
+                const theme = e.detail.theme || 'youth';
+                document.documentElement.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                youthBtn.classList.toggle('active', theme === 'youth');
+                efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+            });
+
+            setTheme(loadTheme());
+        })();
+    </script>
+
+    <!-- ===== 表单交互脚本 ===== -->
+    <script>
+        (function() {
+            const fileUpload = document.getElementById('fileUpload');
+            const fileInput = document.getElementById('jFile');
+            const joinForm = document.getElementById('joinForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const toast = document.getElementById('joinToast');
+
+            if (fileUpload && fileInput) {
+                fileUpload.addEventListener('click', function() { fileInput.click(); });
+                fileInput.addEventListener('change', function(e) {
+                    if (this.files.length) {
+                        const file = this.files[0];
+                        const allowed = ['.pdf', '.doc', '.docx'];
+                        const ext = '.' + file.name.split('.').pop().toLowerCase();
+                        if (!allowed.includes(ext)) {
+                            alert('仅支持 PDF/DOC/DOCX 格式');
+                            this.value = '';
+                            fileUpload.innerHTML = `<i class="fas fa-cloud-upload-alt" style="font-size:1.8rem; display:block; margin-bottom:0.5rem;"></i> 点击上传简历 (PDF/Word，≤5MB)<input type="file" id="jFile" accept=".pdf,.doc,.docx" style="display:none;">`;
+                            return;
+                        }
+                        if (file.size > 5 * 1024 * 1024) {
+                            alert('文件大小不能超过 5MB');
+                            this.value = '';
+                            fileUpload.innerHTML = `<i class="fas fa-cloud-upload-alt" style="font-size:1.8rem; display:block; margin-bottom:0.5rem;"></i> 点击上传简历 (PDF/Word，≤5MB)<input type="file" id="jFile" accept=".pdf,.doc,.docx" style="display:none;">`;
+                            return;
+                        }
+                        fileUpload.innerHTML = `<i class="fas fa-check-circle" style="color:#22c55e; font-size:1.8rem; display:block; margin-bottom:0.5rem;"></i> 已上传：${file.name}`;
+                    }
+                });
+            }
+
+            if (joinForm) {
+                joinForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    if (submitBtn.disabled) return;
+
+                    const name = document.getElementById('jName').value.trim();
+                    const phone = document.getElementById('jPhone').value.trim();
+                    const email = document.getElementById('jEmail').value.trim();
+                    const position = document.getElementById('jPosition').value;
+                    const intro = document.getElementById('jIntro').value.trim();
+                    const file = fileInput ? fileInput.files[0] : null;
+
+                    if (!name || !phone || !email || !position) {
+                        toast.textContent = '⚠️ 请完整填写必填项（姓名、手机、邮箱、岗位）';
+                        toast.className = 'toast error show';
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                        return;
+                    }
+                    if (!file) {
+                        toast.textContent = '⚠️ 请上传简历文件';
+                        toast.className = 'toast error show';
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                        return;
+                    }
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '提交中...';
+
+                    const formData = new FormData();
+                    formData.append('name', name);
+                    formData.append('phone', phone);
+                    formData.append('email', email);
+                    formData.append('position', position);
+                    formData.append('intro', intro);
+                    formData.append('resume', file);
+
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+                    try {
+                        const response = await fetch('http://localhost:8000/api/join', {
+                            method: 'POST',
+                            body: formData,
+                            signal: controller.signal
+                        });
+                        clearTimeout(timeoutId);
+
+                        const result = await response.json();
+                        if (response.ok) {
+                            toast.textContent = '✅ ' + result.message;
+                            toast.className = 'toast show';
+                            joinForm.reset();
+                            if (fileUpload) {
+                                fileUpload.innerHTML = `<i class="fas fa-cloud-upload-alt" style="font-size:1.8rem; display:block; margin-bottom:0.5rem;"></i> 点击上传简历 (PDF/Word，≤5MB)<input type="file" id="jFile" accept=".pdf,.doc,.docx" style="display:none;">`;
+                            }
+                            setTimeout(() => toast.classList.remove('show'), 3000);
+                        } else {
+                            const detail = result.detail || '请求失败';
+                            throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+                        }
+                    } catch (err) {
+                        clearTimeout(timeoutId);
+                        let msg = err.message;
+                        if (err.name === 'AbortError') msg = '请求超时，请检查网络或后端服务';
+                        toast.textContent = '❌ ' + msg;
+                        toast.className = 'toast error show';
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '提交申请';
+                    }
+                });
+            }
+        })();
+    </script>
+
+</body>
+</html>

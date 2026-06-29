@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>登录 · AI学习陪练</title>
+
+    <link href="https://fonts.proxy.ustclug.org/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+
+        /* ===== 主题变量 ===== */
+        :root {
+            --bg-page: #F8F6F0;
+            --bg-card: rgba(255,255,255,0.72);
+            --bg-card-solid: #FFFFFF;
+            --text-primary: #3D3A35;
+            --text-secondary: #6B6560;
+            --theme-radius: 32px;
+            --theme-radius-sm: 16px;
+            --theme-border: 2px solid rgba(255,255,255,0.35);
+            --theme-shadow: 0 16px 48px -12px rgba(0,0,0,0.08);
+            --theme-blur: 12px;
+            --theme-space: 1rem;
+            --transition-speed: 0.35s;
+            --accent-primary: #FF7E5F;
+            --accent-secondary: #FFB199;
+            --accent-glow: rgba(255,126,95,0.25);
+            --btn-bg: linear-gradient(135deg, #FF7E5F, #FFB199);
+            --btn-text: #FFFFFF;
+            --btn-radius: 40px;
+            --btn-padding: 0.9rem 2.4rem;
+            --btn-font-weight: 700;
+            --input-bg: rgba(255,255,255,0.6);
+            --input-border: 1px solid rgba(0,0,0,0.06);
+            --input-focus: #FF7E5F;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        [data-theme="efficiency"] {
+            --theme-radius: 8px;
+            --theme-radius-sm: 6px;
+            --theme-border: 1px solid rgba(0,0,0,0.04);
+            --theme-shadow: 0 4px 16px -6px rgba(0,0,0,0.04);
+            --theme-blur: 0px;
+            --theme-space: 1.5rem;
+            --text-primary: #2D3748;
+            --text-secondary: #4A5568;
+            --accent-primary: #7A8B9E;
+            --accent-secondary: #9AABBE;
+            --accent-glow: rgba(122,139,158,0.15);
+            --btn-bg: #7A8B9E;
+            --btn-text: #FFFFFF;
+            --btn-radius: 8px;
+            --btn-padding: 0.6rem 1.8rem;
+            --btn-font-weight: 600;
+            --input-focus: #7A8B9E;
+            --transition-speed: 0.25s;
+        }
+
+        /* ===== 认证卡片 ===== */
+        .auth-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius);
+            border: var(--theme-border);
+            box-shadow: var(--theme-shadow);
+            padding: 2.5rem 2.5rem;
+            width: 400px;
+            max-width: 100%;
+            transition: all var(--transition-speed);
+        }
+
+        .auth-card .btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 0.4rem;
+            border-radius: var(--btn-radius, 40px);
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: var(--btn-font-weight, 600);
+            background: var(--btn-bg, #FF7E5F);
+            color: var(--btn-text, #FFFFFF);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-speed, 0.3s);
+            font-family: var(--font-family, 'Inter', sans-serif);
+        }
+        .auth-card .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--accent-glow, rgba(255,126,95,0.3));
+        }
+        .auth-card .btn:active {
+            transform: translateY(0px);
+        }
+
+        .auth-card .logo-text {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+        }
+        .auth-card .logo-text i {
+            color: var(--accent-primary);
+            margin-right: 8px;
+        }
+        .auth-card .logo-text span {
+            background: linear-gradient(135deg, #0f2b3d, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .auth-card .sub {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ===== Tab 切换 ===== */
+        .auth-tabs {
+            display: flex;
+            background: var(--bg-card-solid);
+            border-radius: 60px;
+            padding: 4px;
+            margin-bottom: 1.5rem;
+            border: var(--theme-border);
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 0.6rem;
+            text-align: center;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-family);
+            font-size: 0.95rem;
+        }
+        .auth-tab.active {
+            background: var(--accent-primary);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        [data-theme="efficiency"] .auth-tab.active {
+            background: #7A8B9E;
+            box-shadow: 0 4px 12px rgba(122,139,158,0.3);
+        }
+
+        /* ===== 表单 ===== */
+        .auth-card .error-msg {
+            color: #ef4444;
+            font-size: 0.85rem;
+            min-height: 1.5rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .auth-card .error-msg.success {
+            color: #22c55e;
+        }
+
+        .auth-card .input-field {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            background: var(--input-bg);
+            border: var(--input-border);
+            border-radius: var(--theme-radius);
+            font-size: 0.95rem;
+            font-family: var(--font-family);
+            color: var(--text-primary);
+            transition: all var(--transition-speed);
+            outline: none;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            margin-bottom: 0.8rem;
+        }
+        .auth-card .input-field:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .auth-card .input-field::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+        [data-theme="efficiency"] .auth-card .input-field {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        .auth-card .btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 0.4rem;
+        }
+
+        .auth-card .switch-text {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .auth-card .switch-text span {
+            color: var(--accent-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: color var(--transition-speed);
+        }
+        .auth-card .switch-text span:hover {
+            opacity: 0.7;
+        }
+
+        .auth-card .back-home {
+            display: block;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-decoration: none;
+            transition: color var(--transition-speed);
+        }
+        .auth-card .back-home:hover {
+            color: var(--accent-primary);
+        }
+        [data-theme="efficiency"] .auth-card .back-home:hover {
+            color: #7A8B9E;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 480px) {
+            .auth-card { padding: 1.8rem 1.5rem; }
+            .auth-card .logo-text { font-size: 1.4rem; }
+            .auth-tab { font-size: 0.85rem; padding: 0.5rem; }
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <div class="logo-text">
+            <i class="fas fa-robot"></i>
+            <span>AI学习陪练</span>
+        </div>
+        <p class="sub" id="authSub">登录你的账号，开启AI学习之旅</p>
+
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="tabLogin">登录</button>
+            <button class="auth-tab" id="tabRegister">注册</button>
+        </div>
+
+        <div class="error-msg" id="authError"></div>
+
+        <form id="authForm">
+            <input type="text" id="authUsername" class="input-field" placeholder="用户名" required>
+            <input type="password" id="authPassword" class="input-field" placeholder="密码" required>
+            <button type="submit" class="btn" id="authSubmitBtn">登录</button>
+        </form>
+
+        <div class="switch-text" id="switchText">
+            还没有账号？ <span id="switchLink">去注册</span>
+        </div>
+
+        <a href="index.html" class="back-home">← 返回首页</a>
+    </div>
+
+    <!-- ===== 主题切换脚本 ===== -->
+    <script>
+        (function() {
+            const THEME_KEY = 'ai_theme_preference';
+
+            function loadTheme() {
+                let saved;
+                try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+                const theme = saved || 'youth';
+                document.documentElement.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                return theme;
+            }
+
+            // 监听其他页面切换主题
+            window.addEventListener('storage', function(e) {
+                if (e.key === THEME_KEY) {
+                    const theme = e.newValue || 'youth';
+                    document.documentElement.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                }
+            });
+
+            window.addEventListener('themeChanged', function(e) {
+                const theme = e.detail.theme || 'youth';
+                document.documentElement.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+            });
+
+            loadTheme();
+        })();
+    </script>
+
+    <!-- ===== 表单交互脚本 ===== -->
+    <script>
+        (function() {
+            const API_BASE = 'http://localhost:8000';
+            let isLoginMode = true;
+
+            const authError = document.getElementById('authError');
+            const authForm = document.getElementById('authForm');
+            const authUsername = document.getElementById('authUsername');
+            const authPassword = document.getElementById('authPassword');
+            const authSubmitBtn = document.getElementById('authSubmitBtn');
+            const authSub = document.getElementById('authSub');
+            const tabLogin = document.getElementById('tabLogin');
+            const tabRegister = document.getElementById('tabRegister');
+            const switchText = document.getElementById('switchText');
+            const switchLink = document.getElementById('switchLink');
+
+            function setMode(mode) {
+                isLoginMode = (mode === 'login');
+                if (isLoginMode) {
+                    authSubmitBtn.textContent = '登录';
+                    authSub.textContent = '登录你的账号，开启AI学习之旅';
+                    tabLogin.classList.add('active');
+                    tabRegister.classList.remove('active');
+                    switchText.innerHTML = '还没有账号？ <span id="switchLink">去注册</span>';
+                } else {
+                    authSubmitBtn.textContent = '注册';
+                    authSub.textContent = '创建新账号，开始你的AI学习之旅';
+                    tabRegister.classList.add('active');
+                    tabLogin.classList.remove('active');
+                    switchText.innerHTML = '已有账号？ <span id="switchLink">去登录</span>';
+                }
+                // 重新绑定切换链接
+                document.getElementById('switchLink').addEventListener('click', function() {
+                    setMode(isLoginMode ? 'register' : 'login');
+                });
+                authError.textContent = '';
+                authError.className = 'error-msg';
+            }
+
+            async function apiCall(endpoint, method, body) {
+                const res = await fetch(`${API_BASE}${endpoint}`, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || '请求失败');
+                }
+                return await res.json();
+            }
+
+            async function handleSubmit(e) {
+                e.preventDefault();
+                authError.textContent = '';
+                authError.className = 'error-msg';
+
+                const username = authUsername.value.trim();
+                const password = authPassword.value.trim();
+                if (!username || !password) {
+                    authError.textContent = '请填写完整信息';
+                    return;
+                }
+
+                try {
+                    let result;
+                    if (isLoginMode) {
+                        result = await apiCall('/api/login', 'POST', { username, password });
+                        // 登录成功
+                        localStorage.setItem('user', JSON.stringify({
+                            user_id: result.user_id,
+                            username: result.username,
+                            knowledge: result.knowledge || {}
+                        }));
+                        window.location.href = 'app.html';
+                    } else {
+                        result = await apiCall('/api/register', 'POST', { username, password });
+                        authError.textContent = '✅ 注册成功！请切换到登录';
+                        authError.className = 'error-msg success';
+                        setMode('login');
+                        authUsername.value = username;
+                        authPassword.value = '';
+                        setTimeout(() => {
+                            authError.textContent = '';
+                            authError.className = 'error-msg';
+                        }, 3000);
+                    }
+                } catch (err) {
+                    authError.textContent = err.message;
+                    authError.className = 'error-msg';
+                }
+            }
+
+            // 事件绑定
+            tabLogin.addEventListener('click', function() { setMode('login'); });
+            tabRegister.addEventListener('click', function() { setMode('register'); });
+            authForm.addEventListener('submit', handleSubmit);
+
+            // 初始化
+            setMode('login');
+
+            // 如果已有登录状态，直接跳转
+            if (localStorage.getItem('user')) {
+                window.location.href = 'app.html';
+            }
+        })();
+    </script>
+
+</body>
+</html>

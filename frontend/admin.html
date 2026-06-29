@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>AI学习陪练 · 管理系统</title>
+
+    <link href="https://fonts.proxy.ustclug.org/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+
+    <style>
+        /* ===== 完全复用之前的样式，为节省篇幅此处省略，实际使用时保留完整样式 ===== */
+        /* 注：样式与之前完全一致，直接复用之前 admin.html 的 <style> 部分即可 */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+        :root {
+            --bg-page: #F8F6F0;
+            --bg-card: rgba(255,255,255,0.72);
+            --bg-card-solid: #FFFFFF;
+            --text-primary: #3D3A35;
+            --text-secondary: #6B6560;
+            --text-muted: #94a3b8;
+            --theme-radius: 32px;
+            --theme-radius-sm: 16px;
+            --theme-border: 2px solid rgba(255,255,255,0.35);
+            --theme-shadow: 0 16px 48px -12px rgba(0,0,0,0.08);
+            --theme-shadow-sm: 0 4px 16px -6px rgba(0,0,0,0.04);
+            --theme-blur: 12px;
+            --theme-space: 1rem;
+            --transition-speed: 0.35s;
+            --accent-primary: #FF7E5F;
+            --accent-secondary: #FFB199;
+            --accent-glow: rgba(255,126,95,0.25);
+            --btn-bg: linear-gradient(135deg, #FF7E5F, #FFB199);
+            --btn-text: #FFFFFF;
+            --btn-radius: 40px;
+            --btn-padding: 0.9rem 2.4rem;
+            --btn-font-weight: 700;
+            --input-bg: rgba(255,255,255,0.6);
+            --input-border: 1px solid rgba(0,0,0,0.06);
+            --input-focus: #FF7E5F;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --sidebar-width: 240px;
+        }
+        [data-theme="efficiency"] {
+            --theme-radius: 8px;
+            --theme-radius-sm: 6px;
+            --theme-border: 1px solid rgba(0,0,0,0.04);
+            --theme-shadow: 0 4px 16px -6px rgba(0,0,0,0.04);
+            --theme-shadow-sm: 0 2px 8px -4px rgba(0,0,0,0.04);
+            --theme-blur: 0px;
+            --theme-space: 1.5rem;
+            --text-primary: #2D3748;
+            --text-secondary: #4A5568;
+            --accent-primary: #7A8B9E;
+            --accent-secondary: #9AABBE;
+            --accent-glow: rgba(122,139,158,0.15);
+            --btn-bg: #7A8B9E;
+            --btn-text: #FFFFFF;
+            --btn-radius: 8px;
+            --btn-padding: 0.6rem 1.8rem;
+            --btn-font-weight: 600;
+            --input-focus: #7A8B9E;
+            --transition-speed: 0.25s;
+            --sidebar-width: 220px;
+        }
+        .admin-container { display: flex; min-height: 100vh; }
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-right: var(--theme-border);
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            transition: all var(--transition-speed);
+            z-index: 100;
+        }
+        .admin-sidebar .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f2b3d, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            padding-left: 0.5rem;
+        }
+        .admin-sidebar .logo i { color: var(--accent-primary); margin-right: 8px; -webkit-text-fill-color: var(--accent-primary); }
+        .admin-sidebar .sidebar-label { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 0.5rem 0.5rem 0.3rem; }
+        .sidebar-nav { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
+        .sidebar-nav a {
+            display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0.8rem;
+            border-radius: var(--theme-radius-sm); text-decoration: none;
+            color: var(--text-secondary); font-weight: 500; font-size: 0.9rem;
+            transition: all var(--transition-speed); cursor: pointer;
+        }
+        .sidebar-nav a:hover { background: var(--accent-glow); color: var(--accent-primary); }
+        .sidebar-nav a.active { background: var(--accent-primary); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+        .sidebar-nav a i { width: 1.2rem; text-align: center; font-size: 1rem; }
+        [data-theme="efficiency"] .sidebar-nav a.active { background: #7A8B9E; box-shadow: 0 4px 12px rgba(122,139,158,0.3); }
+        .sidebar-footer { padding-top: 1rem; border-top: var(--theme-border); margin-top: auto; }
+        .sidebar-footer .theme-toggle-admin {
+            display: flex; gap: 0.3rem; align-items: center;
+            background: var(--bg-card-solid); border-radius: 40px; padding: 0.15rem;
+            border: var(--theme-border); width: fit-content;
+        }
+        .sidebar-footer .theme-toggle-admin button {
+            border: none; background: transparent; width: 30px; height: 30px;
+            border-radius: 50%; cursor: pointer; font-size: 0.85rem;
+            color: var(--text-secondary); transition: all var(--transition-speed);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .sidebar-footer .theme-toggle-admin button:hover { background: var(--accent-glow); }
+        .sidebar-footer .theme-toggle-admin button.active { background: var(--accent-primary); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+        [data-theme="efficiency"] .sidebar-footer .theme-toggle-admin button.active { background: #7A8B9E; box-shadow: 0 4px 12px rgba(122,139,158,0.3); }
+        .sidebar-footer .back-link { display: block; margin-top: 0.8rem; text-align: center; font-size: 0.8rem; color: var(--text-secondary); text-decoration: none; transition: color var(--transition-speed); }
+        .sidebar-footer .back-link:hover { color: var(--accent-primary); }
+        .admin-main { margin-left: var(--sidebar-width); flex: 1; padding: 1.5rem 2rem; min-height: 100vh; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+        .page-header h1 { font-size: 1.8rem; font-weight: 700; }
+        .page-header .header-actions { display: flex; gap: 0.8rem; align-items: center; }
+        .page-header .header-actions .time-display { font-size: 0.85rem; color: var(--text-secondary); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card {
+            background: var(--bg-card); backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius-sm); border: var(--theme-border);
+            padding: 1.2rem 1.5rem; box-shadow: var(--theme-shadow-sm);
+            transition: all var(--transition-speed);
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--theme-shadow); }
+        .stat-card .stat-icon { font-size: 1.5rem; color: var(--accent-primary); margin-bottom: 0.2rem; }
+        .stat-card .stat-number { font-size: 1.8rem; font-weight: 800; }
+        .stat-card .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+        .stat-card .stat-change { font-size: 0.7rem; font-weight: 600; margin-top: 0.2rem; display: inline-block; }
+        .stat-card .stat-change.up { color: #22c55e; }
+        .stat-card .stat-change.down { color: #ef4444; }
+        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .chart-card {
+            background: var(--bg-card); backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius-sm); border: var(--theme-border);
+            padding: 1rem; box-shadow: var(--theme-shadow-sm);
+            transition: all var(--transition-speed);
+        }
+        .chart-card .chart-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-secondary); }
+        .chart-card .chart-container { width: 100%; height: 260px; }
+        .table-card {
+            background: var(--bg-card); backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius-sm); border: var(--theme-border);
+            padding: 1rem; box-shadow: var(--theme-shadow-sm);
+            overflow: hidden; transition: all var(--transition-speed);
+        }
+        .table-card .table-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 0.8rem; }
+        .table-card .table-header h3 { font-size: 1rem; font-weight: 600; }
+        .table-card .table-header .search-box { display: flex; gap: 0.5rem; align-items: center; }
+        .table-card .table-header .search-box input {
+            padding: 0.4rem 0.8rem; border-radius: var(--theme-radius-sm);
+            border: var(--input-border); background: var(--input-bg);
+            font-size: 0.85rem; font-family: var(--font-family);
+            color: var(--text-primary); outline: none; transition: all var(--transition-speed);
+        }
+        .table-card .table-header .search-box input:focus { border-color: var(--input-focus); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .table-wrapper { overflow-x: auto; }
+        .table-card table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .table-card th { text-align: left; padding: 0.6rem 0.8rem; font-weight: 600; color: var(--text-secondary); border-bottom: var(--theme-border); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .table-card td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--input-border); color: var(--text-primary); }
+        .table-card tr:hover td { background: var(--accent-glow); }
+        .table-card .status-badge { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 30px; font-size: 0.7rem; font-weight: 600; }
+        .table-card .status-badge.active { background: #d1fae5; color: #065f46; }
+        .table-card .status-badge.inactive { background: #fef3c7; color: #92400e; }
+        .table-card .status-badge.mastered { background: #dbeafe; color: #1B2A4A; }
+        .table-card .status-badge.learning { background: #fce7f3; color: #9d174d; }
+        .page-content { display: none; animation: fadeUp 0.3s ease; }
+        .page-content.active { display: block; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-secondary); }
+        .empty-state i { font-size: 3rem; color: var(--text-muted); margin-bottom: 0.5rem; display: block; }
+        .btn {
+            border: none; background: var(--btn-bg); color: var(--btn-text);
+            font-weight: var(--btn-font-weight); font-size: 0.85rem;
+            padding: 0.5rem 1.2rem; border-radius: var(--btn-radius);
+            cursor: pointer; transition: all var(--transition-speed);
+            font-family: var(--font-family); display: inline-flex;
+            align-items: center; gap: 0.4rem;
+            box-shadow: 0 4px 12px -4px var(--accent-glow);
+            text-decoration: none;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -4px var(--accent-glow); }
+        .btn-outline { background: transparent; color: var(--text-primary); box-shadow: none; border: 1.5px solid var(--input-border); }
+        .btn-outline:hover { background: var(--accent-glow); box-shadow: none; transform: translateY(-1px); }
+        .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.75rem; }
+        .knowledge-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin: 0.5rem 0; }
+        .knowledge-item { background: var(--bg-card-solid); border-radius: var(--theme-radius-sm); padding: 0.6rem 0.8rem; border: var(--theme-border); display: flex; justify-content: space-between; align-items: center; }
+        .knowledge-item .name { font-size: 0.85rem; font-weight: 500; }
+        .knowledge-item .level { font-size: 0.8rem; font-weight: 600; }
+        .knowledge-item .level.high { color: #22c55e; }
+        .knowledge-item .level.medium { color: #facc15; }
+        .knowledge-item .level.low { color: #f97316; }
+        .settings-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .settings-card {
+            background: var(--bg-card); backdrop-filter: blur(var(--theme-blur));
+            -webkit-backdrop-filter: blur(var(--theme-blur));
+            border-radius: var(--theme-radius-sm); border: var(--theme-border);
+            padding: 1.2rem 1.5rem; box-shadow: var(--theme-shadow-sm);
+        }
+        .settings-card h4 { font-weight: 600; margin-bottom: 0.3rem; }
+        .settings-card p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.8rem; }
+        .settings-card .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid var(--input-border); }
+        .settings-card .toggle-row:last-child { border-bottom: none; }
+        .settings-card .toggle-label { font-size: 0.9rem; }
+        .settings-card .toggle-switch { width: 40px; height: 22px; background: var(--input-border); border-radius: 30px; cursor: pointer; position: relative; transition: all var(--transition-speed); }
+        .settings-card .toggle-switch.active { background: var(--accent-primary); }
+        .settings-card .toggle-switch .toggle-dot { width: 18px; height: 18px; background: #fff; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: all var(--transition-speed); }
+        .settings-card .toggle-switch.active .toggle-dot { left: 20px; }
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem;
+            background: var(--bg-card-solid); backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--theme-radius-sm); padding: 0.8rem 1.2rem;
+            border: var(--theme-border); box-shadow: var(--theme-shadow);
+            display: none; align-items: center; gap: 0.8rem;
+            z-index: 999; max-width: 360px;
+        }
+        .toast.show { display: flex; }
+        .toast .icon { font-size: 1.2rem; }
+        .toast .icon.success { color: #22c55e; }
+        .toast .icon.error { color: #ef4444; }
+        .toast .icon.info { color: var(--accent-primary); }
+        @media (max-width: 1024px) { .charts-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            .admin-sidebar { width: 60px; padding: 1rem 0.5rem; }
+            .admin-sidebar .logo { font-size: 0; }
+            .admin-sidebar .logo i { font-size: 1.4rem; margin: 0; }
+            .admin-sidebar .sidebar-label { display: none; }
+            .sidebar-nav a span { display: none; }
+            .sidebar-nav a { justify-content: center; padding: 0.6rem; }
+            .sidebar-nav a i { font-size: 1.2rem; width: auto; }
+            .sidebar-footer .theme-toggle-admin { justify-content: center; }
+            .sidebar-footer .back-link { font-size: 0.6rem; }
+            .admin-main { margin-left: 60px; padding: 1rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .page-header h1 { font-size: 1.4rem; }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+            .stat-card { padding: 0.8rem; }
+            .stat-card .stat-number { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <!-- ===== 侧边栏 ===== -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="logo"><i class="fas fa-chart-pie"></i> 管理后台</div>
+            <div class="sidebar-label">导航</div>
+            <nav class="sidebar-nav">
+                <a class="active" data-page="dashboard" onclick="switchPage('dashboard')">
+                    <i class="fas fa-gauge-high"></i><span>仪表盘</span>
+                </a>
+                <a data-page="users" onclick="switchPage('users')">
+                    <i class="fas fa-users"></i><span>用户管理</span>
+                </a>
+                <a data-page="knowledge" onclick="switchPage('knowledge')">
+                    <i class="fas fa-brain"></i><span>知识图谱</span>
+                </a>
+                <a data-page="history" onclick="switchPage('history')">
+                    <i class="fas fa-clock-rotate-left"></i><span>对话记录</span>
+                </a>
+                <a data-page="settings" onclick="switchPage('settings')">
+                    <i class="fas fa-sliders"></i><span>系统设置</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="theme-toggle-admin">
+                    <button class="active" data-theme="youth" id="themeYouthAdmin" title="青春版">
+                        <i class="fas fa-sun"></i>
+                    </button>
+                    <button data-theme="efficiency" id="themeEfficiencyAdmin" title="效率版">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+                <a href="index.html" class="back-link">← 返回官网</a>
+            </div>
+        </aside>
+
+        <!-- ===== 主内容 ===== -->
+        <main class="admin-main">
+
+            <!-- ===== 页面1: 仪表盘 ===== -->
+            <div id="page-dashboard" class="page-content active">
+                <div class="page-header">
+                    <h1>📊 数据总览</h1>
+                    <div class="header-actions">
+                        <span class="time-display" id="timeDisplay"></span>
+                        <button class="btn btn-sm btn-outline" onclick="refreshDashboard()">
+                            <i class="fas fa-rotate"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-group"></i></div>
+                        <div class="stat-number" id="statUsers">--</div>
+                        <div class="stat-label">总用户数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-comment"></i></div>
+                        <div class="stat-number" id="statQuestions">--</div>
+                        <div class="stat-label">总提问数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-brain"></i></div>
+                        <div class="stat-number" id="statMastery">--%</div>
+                        <div class="stat-label">平均掌握率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                        <div class="stat-number" id="statActive">--</div>
+                        <div class="stat-label">今日活跃用户</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-title">📈 近7天提问趋势</div>
+                        <div class="chart-container" id="trendChart"></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-title">🎯 知识点掌握分布</div>
+                        <div class="chart-container" id="knowledgeChart"></div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>👤 最近活跃用户</h3>
+                        <span style="font-size:0.8rem; color:var(--text-secondary);">点击「用户管理」查看全部</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>用户</th><th>提问数</th><th>掌握率</th><th>状态</th><th>最后活跃</th></tr></thead>
+                            <tbody id="recentUsers"><tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">加载中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 页面2: 用户管理 ===== -->
+            <div id="page-users" class="page-content">
+                <div class="page-header">
+                    <h1>👤 用户管理</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-sm btn-outline" onclick="refreshUsers()">
+                            <i class="fas fa-rotate"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>全部用户</h3>
+                        <div class="search-box">
+                            <input type="text" id="userSearch" placeholder="搜索用户名..." oninput="filterUsers()">
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>ID</th><th>用户名</th><th>提问数</th><th>掌握率</th><th>学习天数</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody id="userTableBody"><tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">加载中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 页面3: 知识图谱 ===== -->
+            <div id="page-knowledge" class="page-content">
+                <div class="page-header">
+                    <h1>🧠 知识图谱总览</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-sm btn-outline" onclick="refreshKnowledgeAdmin()">
+                            <i class="fas fa-rotate"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+                <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));" id="knowledgeStats">
+                    <div class="stat-card"><div class="stat-number" id="kgTotalPoints">--</div><div class="stat-label">知识点总数</div></div>
+                    <div class="stat-card"><div class="stat-number" id="kgMasteredPoints">--</div><div class="stat-label">已掌握 (≥80%)</div></div>
+                    <div class="stat-card"><div class="stat-number" id="kgWeakPoints">--</div><div class="stat-label">薄弱点 (&lt;50%)</div></div>
+                </div>
+                <div class="table-card">
+                    <div class="table-header"><h3>所有知识点掌握情况</h3></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>知识点</th><th>掌握度</th><th>学习人数</th><th>平均提问次数</th><th>状态</th></tr></thead>
+                            <tbody id="knowledgeTableBody"><tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">加载中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 页面4: 对话记录 ===== -->
+            <div id="page-history" class="page-content">
+                <div class="page-header">
+                    <h1>💬 对话记录</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-sm btn-outline" onclick="refreshHistory()">
+                            <i class="fas fa-rotate"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>最新对话</h3>
+                        <div style="display:flex; gap:0.5rem; align-items:center;">
+                            <select id="historyFilter" onchange="refreshHistory()" style="padding:0.3rem 0.8rem; border-radius:var(--theme-radius-sm); border:var(--input-border); background:var(--input-bg); font-family:var(--font-family); font-size:0.85rem; color:var(--text-primary);">
+                                <option value="all">全部</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>用户</th><th>问题</th><th>回答摘要</th><th>知识点</th><th>时间</th></tr></thead>
+                            <tbody id="historyTableBody"><tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">加载中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 页面5: 系统设置 ===== -->
+            <div id="page-settings" class="page-content">
+                <div class="page-header"><h1>⚙️ 系统设置</h1></div>
+                <div class="settings-group">
+                    <div class="settings-card">
+                        <h4>🎨 界面设置</h4>
+                        <p>调整管理后台的显示偏好</p>
+                        <div class="toggle-row"><span class="toggle-label">自动刷新数据</span><div class="toggle-switch active" onclick="toggleSwitch(this)"><div class="toggle-dot"></div></div></div>
+                        <div class="toggle-row"><span class="toggle-label">紧凑模式</span><div class="toggle-switch" onclick="toggleSwitch(this)"><div class="toggle-dot"></div></div></div>
+                        <div class="toggle-row"><span class="toggle-label">显示通知</span><div class="toggle-switch active" onclick="toggleSwitch(this)"><div class="toggle-dot"></div></div></div>
+                    </div>
+                    <div class="settings-card">
+                        <h4>🔔 通知设置</h4>
+                        <p>配置系统通知和提醒</p>
+                        <div class="toggle-row"><span class="toggle-label">新用户注册通知</span><div class="toggle-switch active" onclick="toggleSwitch(this)"><div class="toggle-dot"></div></div></div>
+                        <div class="toggle-row"><span class="toggle-label">每日学习报告</span><div class="toggle-switch" onclick="toggleSwitch(this)"><div class="toggle-dot"></div></div></div>
+                        <div class="toggle-row"><span class="toggle-label">系统更新提醒</span><div class="toggle-switch active" onclick="toggleSwitch(this)"><div class="toggle-dot"></div></div></div>
+                    </div>
+                    <div class="settings-card">
+                        <h4>📊 数据管理</h4>
+                        <p>数据维护和导出选项</p>
+                        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;">
+                            <button class="btn btn-sm btn-outline" onclick="showToast('info', '📊 数据导出中...')"><i class="fas fa-download"></i> 导出数据</button>
+                            <button class="btn btn-sm btn-outline" onclick="showToast('info', '🔄 数据清理中...')"><i class="fas fa-broom"></i> 清理缓存</button>
+                            <button class="btn btn-sm btn-outline" style="color:#ef4444;border-color:#ef4444;" onclick="showToast('error', '⚠️ 确认重置所有数据？')"><i class="fas fa-trash"></i> 重置数据</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-card" style="margin-top:1rem;">
+                    <h4>📌 系统信息</h4>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.3rem 1rem; font-size:0.85rem; color:var(--text-secondary);">
+                        <span>版本：v2.0.0</span>
+                        <span>数据库状态：<span style="color:#22c55e;">✅ 正常</span></span>
+                        <span>API 服务：<span style="color:#22c55e;">✅ 运行中</span></span>
+                        <span>最后更新：<span id="systemUpdateTime">--</span></span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===== Toast ===== -->
+    <div class="toast" id="toast">
+        <span class="icon" id="toastIcon">✅</span>
+        <span id="toastMessage">操作成功</span>
+    </div>
+
+    <!-- ===== 主题切换脚本 ===== -->
+    <script>
+        (function() {
+            const THEME_KEY = 'ai_theme_preference';
+            const youthBtn = document.getElementById('themeYouthAdmin');
+            const efficiencyBtn = document.getElementById('themeEfficiencyAdmin');
+
+            function setTheme(theme) {
+                const root = document.documentElement;
+                root.setAttribute('data-theme', theme === 'efficiency' ? 'efficiency' : 'youth');
+                youthBtn.classList.toggle('active', theme === 'youth');
+                efficiencyBtn.classList.toggle('active', theme === 'efficiency');
+                try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+            }
+
+            function loadTheme() {
+                let saved;
+                try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+                return saved || 'youth';
+            }
+
+            youthBtn.addEventListener('click', function() { setTheme('youth'); });
+            efficiencyBtn.addEventListener('click', function() { setTheme('efficiency'); });
+
+            setTheme(loadTheme());
+        })();
+    </script>
+
+    <!-- ===== 主脚本 ===== -->
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        // ===== 页面切换 =====
+        function switchPage(page) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelectorAll('.sidebar-nav a').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.sidebar-nav a[data-page="${page}"]`).classList.add('active');
+            if (page === 'dashboard') refreshDashboard();
+            if (page === 'users') refreshUsers();
+            if (page === 'knowledge') refreshKnowledgeAdmin();
+            if (page === 'history') refreshHistory();
+        }
+
+        // ===== Toast =====
+        function showToast(type, message) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            icon.textContent = icons[type] || 'ℹ️';
+            msg.textContent = message;
+            toast.className = 'toast show';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ===== 时间显示 =====
+        function updateTime() {
+            document.getElementById('timeDisplay').textContent = new Date().toLocaleString('zh-CN');
+        }
+        setInterval(updateTime, 10000);
+        updateTime();
+
+        // ===== 图表实例 =====
+        let trendChart = null;
+        let knowledgeChart = null;
+
+        function initCharts() {
+            trendChart = echarts.init(document.getElementById('trendChart'));
+            knowledgeChart = echarts.init(document.getElementById('knowledgeChart'));
+        }
+
+        // ================================================================
+        // 1. 仪表盘 - 对接真实API
+        // ================================================================
+        async function refreshDashboard() {
+            try {
+                // 获取统计数据
+                const statsRes = await fetch(`${API_BASE}/api/admin/stats`);
+                const statsData = await statsRes.json();
+
+                if (statsData.code === 200) {
+                    const d = statsData.data;
+                    document.getElementById('statUsers').textContent = d.users;
+                    document.getElementById('statQuestions').textContent = d.questions;
+                    document.getElementById('statMastery').textContent = d.avg_mastery + '%';
+                    document.getElementById('statActive').textContent = d.active_users;
+                }
+
+                // 获取用户列表（用于最近活跃）
+                const usersRes = await fetch(`${API_BASE}/api/admin/users`);
+                const usersData = await usersRes.json();
+
+                if (usersData.code === 200) {
+                    const users = usersData.data.slice(0, 5);
+                    const tbody = document.getElementById('recentUsers');
+                    if (users.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">暂无用户</td></tr>`;
+                    } else {
+                        tbody.innerHTML = users.map(u => `
+                            <tr>
+                                <td><strong>${u.username}</strong></td>
+                                <td>${u.questions}</td>
+                                <td>${u.mastery}%</td>
+                                <td><span class="status-badge ${u.status}">${u.status === 'active' ? '活跃' : u.status === 'mastered' ? '已掌握' : '学习中'}</span></td>
+                                <td>${u.last_active || '--'}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                // 获取知识图谱数据（用于分布图）
+                const kgRes = await fetch(`${API_BASE}/api/admin/knowledge`);
+                const kgData = await kgRes.json();
+
+                if (kgData.code === 200 && kgData.data.length > 0) {
+                    const data = kgData.data;
+                    if (knowledgeChart) {
+                        knowledgeChart.setOption({
+                            tooltip: { trigger: 'item' },
+                            legend: { orient: 'vertical', right: '5%', top: 'center' },
+                            series: [{
+                                type: 'pie',
+                                radius: ['45%', '70%'],
+                                avoidLabelOverlap: true,
+                                itemStyle: { borderRadius: 8, borderColor: 'var(--bg-card)', borderWidth: 2 },
+                                label: { show: true, formatter: '{b}\n{d}%', fontSize: 11 },
+                                data: data.map(item => ({
+                                    name: item.name,
+                                    value: item.mastery,
+                                    itemStyle: { color: item.mastery > 70 ? '#22c55e' : item.mastery > 50 ? '#facc15' : '#f97316' }
+                                }))
+                            }]
+                        });
+                    }
+                }
+
+                // 趋势图使用模拟数据（真实场景需要额外API）
+                if (trendChart) {
+                    trendChart.setOption({
+                        tooltip: { trigger: 'axis' },
+                        grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
+                        xAxis: { type: 'category', data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'], axisLine: { show: false }, axisTick: { show: false } },
+                        yAxis: { type: 'value', splitLine: { lineStyle: { color: 'var(--input-border)', type: 'dashed' } } },
+                        series: [{
+                            type: 'line',
+                            smooth: true,
+                            data: [120, 132, 145, 180, 170, 195, 210],
+                            lineStyle: { color: 'var(--accent-primary)', width: 3 },
+                            areaStyle: { color: 'var(--accent-glow)' },
+                            symbol: 'circle',
+                            symbolSize: 8,
+                        }]
+                    });
+                }
+
+            } catch (err) {
+                console.error('刷新仪表盘失败:', err);
+                showToast('error', '加载数据失败，请检查后端服务');
+            }
+        }
+
+        // ================================================================
+        // 2. 用户管理 - 对接真实API
+        // ================================================================
+        async function refreshUsers() {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/users`);
+                const data = await res.json();
+
+                if (data.code === 200) {
+                    const users = data.data;
+                    const tbody = document.getElementById('userTableBody');
+                    if (users.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">暂无用户</td></tr>`;
+                    } else {
+                        tbody.innerHTML = users.map(u => `
+                            <tr>
+                                <td>#${u.id}</td>
+                                <td><strong>${u.username}</strong></td>
+                                <td>${u.questions}</td>
+                                <td>${u.mastery}%</td>
+                                <td>${u.days}天</td>
+                                <td><span class="status-badge ${u.status}">${u.status === 'active' ? '活跃' : u.status === 'mastered' ? '已掌握' : '学习中'}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline" onclick="showToast('info', '查看 ${u.username} 的详情')">查看</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                console.error('刷新用户失败:', err);
+                showToast('error', '加载用户数据失败');
+            }
+        }
+
+        function filterUsers() {
+            const keyword = document.getElementById('userSearch').value.toLowerCase();
+            document.querySelectorAll('#userTableBody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+            });
+        }
+
+        // ================================================================
+        // 3. 知识图谱 - 对接真实API
+        // ================================================================
+        async function refreshKnowledgeAdmin() {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/knowledge`);
+                const data = await res.json();
+
+                if (data.code === 200) {
+                    const points = data.data;
+                    const total = points.length;
+                    const mastered = points.filter(p => p.mastery >= 80).length;
+                    const weak = points.filter(p => p.mastery < 50).length;
+
+                    document.getElementById('kgTotalPoints').textContent = total;
+                    document.getElementById('kgMasteredPoints').textContent = mastered;
+                    document.getElementById('kgWeakPoints').textContent = weak;
+
+                    const tbody = document.getElementById('knowledgeTableBody');
+                    if (points.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">暂无知识点数据</td></tr>`;
+                    } else {
+                        tbody.innerHTML = points.map(p => `
+                            <tr>
+                                <td><strong>${p.name}</strong></td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <div style="flex:1; height:6px; background:var(--input-border); border-radius:6px; overflow:hidden;">
+                                            <div style="width:${p.mastery}%; height:100%; background:${p.mastery > 70 ? '#22c55e' : p.mastery > 50 ? '#facc15' : '#f97316'}; border-radius:6px;"></div>
+                                        </div>
+                                        <span style="font-weight:600; font-size:0.8rem;">${p.mastery}%</span>
+                                    </div>
+                                </td>
+                                <td>${p.count}</td>
+                                <td>${p.avg_q}</td>
+                                <td><span class="status-badge ${p.mastery >= 80 ? 'mastered' : p.mastery >= 50 ? 'active' : 'learning'}">${p.mastery >= 80 ? '已掌握' : p.mastery >= 50 ? '学习中' : '薄弱'}</span></td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                console.error('刷新知识图谱失败:', err);
+                showToast('error', '加载知识图谱数据失败');
+            }
+        }
+
+        // ================================================================
+        // 4. 对话记录 - 对接真实API
+        // ================================================================
+        async function refreshHistory() {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/history`);
+                const data = await res.json();
+
+                if (data.code === 200) {
+                    const histories = data.data;
+                    const tbody = document.getElementById('historyTableBody');
+
+                    // 动态填充筛选下拉
+                    const filterSelect = document.getElementById('historyFilter');
+                    const points = [...new Set(histories.map(h => h.points).filter(p => p && p !== '未分类'))];
+                    filterSelect.innerHTML = `<option value="all">全部</option>` + points.map(p => `<option value="${p}">${p}</option>`).join('');
+
+                    if (histories.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">暂无对话记录</td></tr>`;
+                        return;
+                    }
+
+                    const filter = filterSelect.value;
+                    const filtered = filter === 'all' ? histories : histories.filter(h => h.points === filter);
+
+                    if (filtered.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">暂无匹配记录</td></tr>`;
+                        return;
+                    }
+
+                    tbody.innerHTML = filtered.map(h => `
+                        <tr>
+                            <td><strong>${h.user}</strong></td>
+                            <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${h.question}</td>
+                            <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${h.answer}</td>
+                            <td><span class="status-badge active">${h.points}</span></td>
+                            <td>${h.time}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('刷新对话记录失败:', err);
+                showToast('error', '加载对话记录失败');
+            }
+        }
+
+        // ================================================================
+        // 5. 系统设置
+        // ================================================================
+        function toggleSwitch(el) {
+            el.classList.toggle('active');
+            const label = el.closest('.toggle-row').querySelector('.toggle-label');
+            showToast('success', `${label.textContent} 已${el.classList.contains('active') ? '开启' : '关闭'}`);
+        }
+
+        // ================================================================
+        // 初始化
+        // ================================================================
+        function init() {
+            initCharts();
+            refreshDashboard();
+            refreshUsers();
+            refreshKnowledgeAdmin();
+            refreshHistory();
+            window.addEventListener('resize', () => {
+                if (trendChart) trendChart.resize();
+                if (knowledgeChart) knowledgeChart.resize();
+            });
+            document.getElementById('systemUpdateTime').textContent = new Date().toLocaleString('zh-CN');
+            showToast('success', '✅ 管理系统已启动');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
